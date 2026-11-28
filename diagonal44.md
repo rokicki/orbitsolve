@@ -5,7 +5,7 @@ n x n x n cube.  Everything here is in the public repository **https://github.co
 (local clone: `~/orbitsolve/repo`).  Paths below are relative to that repository unless absolute.
 Wings (2026-11-28): the default is now **3-cycles relative to the frame** (W = 113, `certificate/wing/relcycles.txt`),
 which changes the solve order: the corners (and edges) are solved last, as one 3x3x3.  This is committed in the
-local clone `~/orbitsolve/repo` and not yet pushed to GitHub (GitHub still has the W = 149 version).
+local clone `~/orbitsolve/repo`, pushed to GitHub 11-28 (with interleaving, relcores.txt, --wingsetup).
 
 ## Results
 
