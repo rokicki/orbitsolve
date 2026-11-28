@@ -3,8 +3,9 @@
 For an agent on another project that wants to solve (or bound) the diagonal, mid and wing orbits of an
 n x n x n cube.  Everything here is in the public repository **https://github.com/rokicki/obliques**
 (local clone: `~/orbitsolve/repo`).  Paths below are relative to that repository unless absolute.
-The 3-cycle wing method (2026-11-28: `certificate/wing/cycles.txt`, `tools/wing3check.cpp`, certsolve's new
-default) is in the local clone; until it is pushed, use `~/orbitsolve/repo` for it.
+Wings (2026-11-28): the default is now **3-cycles relative to the frame** (W = 113, `certificate/wing/relcycles.txt`),
+which changes the solve order: the corners (and edges) are solved last, as one 3x3x3.  This is committed in the
+local clone `~/orbitsolve/repo` and not yet pushed to GitHub (GitHub still has the W = 149 version).
 
 ## Results
 
@@ -14,9 +15,11 @@ Metric: single-slice turn metric (SSTM): a quarter or half turn of any one layer
 |---|---|---|---|
 | diagonal (X-centres), every n | **D = 44** | D 10, U 16, side ring 18 | `certificate/diagonal/` (72 KB) |
 | mid (T-centres), odd n | **M = 39** | U and D 18, side ring 21 | `certificate/mid/` (244 KB) |
-| wing orbit, keeping all centres, corners, midges and other wings | **W = 149, plus 4 once per cube** (3-cycle method) | one shared parity fix (4 + 5 per odd orbit) + at most 12 three-cycles of at most 12 moves | `certificate/wing/cycles.txt` (101 KB) |
-| wing orbit, staged (older method, `certsolve --stagedwings`) | W = 162 | 4 wings 32, 4 wings 32, 5 wings 40, last 11 wings 58 | `certificate/wing/` (144 KB) |
-| corners (even n) / corners + midges (odd n) | 11 / 20 | full BFS of the corner group / God's number | none needed |
+| wing orbit, relative to the frame (keeps all centres; corners, midges and other wings move only as outer turns move them) | **W = 113, plus 4 once per cube** | one shared parity fix (4 + 5 per odd orbit) + at most 12 relative 3-cycles of at most 9 moves | `certificate/wing/relcycles.txt` (73 KB) |
+| then corners and edges (midges on odd n, the paired wings on even n) | **20** | one 3x3x3 solve, God's number | none needed |
+| wing orbit, pure 3-cycles (keeps corners, midges, other wings in place; `--purewings`) | W = 149, plus 4 once | parity fix + at most 12 three-cycles of at most 12 moves | `certificate/wing/cycles.txt` (101 KB) |
+| wing orbit, staged (oldest, `--stagedwings`) | W = 162 | 4 wings 32, 4 wings 32, 5 wings 40, last 11 wings 58 | `certificate/wing/actions.txt` (144 KB) |
+| corners (even n) / corners + midges (odd n), with `--purewings` or `--stagedwings` | 11 / 20 | full BFS of the corner group / God's number | none needed |
 
 All are certified: the checkers in `tools/` verify every line, coverage of every stage position,
 and the side effects on every cube size and orbit depth (see Checking).  Each certificate is written once
@@ -33,7 +36,8 @@ on a reference cube and works for **every orbit of that kind on every n**, by re
   colour's four pieces onto their face.  Wings are 24 distinct pieces.  On odd n a scramble may turn the face
   centres; colours are then named by the face their centre is on.
 - **Order** (the whole-cube solve in `solver/certsolve`): oblique pairs, then each mid orbit (odd n),
-  then each diagonal orbit, then corners (and midges), then each wing orbit.  Each stage keeps everything
+  then each diagonal orbit, then each wing orbit (relative to the frame), then corners and edges as one 3x3x3
+  (with `--purewings`/`--stagedwings`: corners and midges before the wings).  Each stage keeps everything
   solved before it.  Two order facts matter:
   - mid lines keep every other centre **except the diagonals** (they may change diagonal colours), so
     mids go before diagonals;
@@ -48,33 +52,44 @@ on a reference cube and works for **every orbit of that kind on every n**, by re
     `none..abcd` (255,024, 32), `abcd..efgh` (116,280, 32), `abcdefgh..ijklm` (524,160, 40),
     `abcdefghijklm..nopqrstuvwx` (39,916,800, 58): 32 + 32 + 40 + 58 = 162.
 
-## Wings by 3-cycles (W = 149 + 4 once)
+## Wings by 3-cycles relative to the frame (W = 113 + 4 once, then 20)
 
-Better, both in the worst case and on average (about 90 moves per orbit with the default beam, against about 120 staged), and
-the data is a list of 4,048 lines with no table to rebuild.
+The **frame** is the corners, the midges and the other wing orbits: only outer turns move them, so they always
+form a legal 3x3x3 position (on even n the frame's edges are virtual).  Outer turns never move a centre off its
+face.  So a wing orbit only has to be solved **relative to the frame**, and one 3x3x3 solve at the very end
+(at most 20 face turns) puts the frame home and every wing orbit with it.
+
+- **Relative effect.**  For a line with wing permutation W (on the 6x6x6 reference at depth 2) and outer-turn
+  permutation G (the same line with its slice turns deleted), the relative effect is R = G^-1 W.
+  - Trailing outer turns don't change R, so a commutator `A B A' B'` with B outer can drop B'.
+  - Leading outer turns h conjugate R (R(hM) = h^-1 R h), so they act as one-sided setups with no undo.
+  - Example: `2U' R U R' 2U` is a relative 3-cycle in 5 moves; pure 3-cycles need at least 8.
+
+The method:
 
 1. **Parity fix, once for the whole cube.**  Let X be the wing depths whose orbit is an odd permutation
-   of its 24 wings.  If X is not empty, play `S D2 S D2 S D2 S D2 S`, where S = a clockwise quarter turn
-   `dF` of the slice at depth d for every d in X (these turns commute).  That is 4 + 5|X| moves.  It keeps
-   every centre colour-solved, corners and midges in place, and the orbits outside X in place.  Each orbit
-   in X becomes even, because each S is one 4-cycle of that orbit, played 5 times, and D2 is even.
-2. **Each orbit separately.**  The orbit is now an even permutation p of 24 wings.  It needs
-   need(p) = (24 - number of odd-length cycles of p) / 2 three-cycles, which is at most 12.  Some 3-cycle
-   always lowers need by exactly one, so apply such 3-cycles until the orbit is solved:
-   - greedy: the cheapest 3-cycle that lowers need, each step;
-   - or a small beam search over sequences (certsolve's default, width 8): 90.6 greedy, 89.6 beam 8, 88.5 beam 64
-     moves per orbit at n = 20.
+   (relative to the frame; the same parity as the actual one).  If X is not empty, play
+   `S D2 S D2 S D2 S D2 S`, where S = a clockwise quarter turn `dF` of the slice at depth d for every d in X.
+   That is 4 + 5|X| moves.  It keeps every centre colour-solved, everything else in place, and makes every
+   orbit in X even.
+2. **Each orbit.**  An even relative permutation p needs need(p) = (24 - #odd-length cycles of p)/2 <= 12
+   three-cycles.  Some 3-cycle always lowers need by exactly one.  At a drifted frame F a line acts as
+   F^-1 R F, again a 3-cycle, so all 4,048 stay available.  certsolve runs a beam search (width 8) over such
+   sequences, tracking the frame.  The line for a 3-cycle comes from `relcycles.txt` (depth 2 -> d).
+3. **Corners and edges last.**  One two-phase 3x3x3 solve, at most 20.  On odd n the edges are the midges.  On
+   even n the solver starts a virtual frame with edges whose permutation parity matches the corners', tracks
+   it through every outer turn, and solves corners + those edges; the paired wings come home with them.
+4. **Bound.**  Per orbit 5 + 12 x 9 = **113**, plus 4 once, plus 20 once (on even n this replaces the 11 of
+   a corners-only solve).
 
-   The line for a 3-cycle comes from `cycles.txt` (depth 2 -> d).
-3. **Bound.**  12 lines of at most 12 moves, plus at most 5 parity moves, per orbit, plus 4 once:
-   **149 per orbit + 4**.
+`relcycles.txt`: 4,048 lines, one per relative 3-cycle, lengths 5:864 6:2480 7:248 8:264 9:192.  To use it,
+compute each line's R on the 6x6x6 reference and index the lines by it.  Typical cost: about 57 moves per orbit
+at n = 20 (beam 8), against about 90 for pure 3-cycles (`cycles.txt`, W 149) and about 120 staged (W 162).
+The final 3x3x3 then averages about 20 (two-phase stops at the first solution of at most 20).
 
-`cycles.txt` holds one solving sequence per 3-cycle (lengths 8:2400 9:912 10:640 11:48 12:48).  To use it,
-compute each line's wing permutation on the 6x6x6 reference at depth 2 and index the lines by it.  The
-lines are the cheapest per 3-cycle among `actions.txt` and twsearch-optimal 3-cycles (under symmetry and
-inversion).  `actions.txt` alone gives every 3-cycle but needs 13 moves for some, so it cannot replace
-this file.  It is in the repository as `certificate/wing/cycles.txt` (stated in `certificate/wing/MANIFEST`).
-This is `certsolve`'s default wing method.
+Pure 3-cycles (`--purewings`) keep corners and midges in place: the same method with `cycles.txt` (4,048 lines,
+longest 12; the cheapest per 3-cycle among `actions.txt` and twsearch-optimal 3-cycles; `actions.txt` alone has
+some at 13), corners solved before the wings.
 
 ## Notation and depth substitution
 
@@ -130,11 +145,11 @@ bin/certsolve 12 -i -o < scramble.txt        # scramble from stdin (-f: Kociemba
 bin/certsolve                                # no arguments: every option
 ```
 
-- **Wings** by default use the parity fix + 3-cycles from `certificate/wing/cycles.txt`.
+- **Wings** by default: parity fix + relative 3-cycles from `certificate/wing/relcycles.txt`, then the final 3x3x3.
   - `--wingbeam B` sets the beam width (default 8, about 0.1 s per 20x20x20 cube; 1 = greedy).
-  - `--stagedwings` selects the older staged tables (W 162, 33 s more to build).
-  - The parity fix appears as its own line in `-o` output.
-  - Whole cubes on n = 6 to 12, 15, 16 and 20 replay SOLVED on the sticker simulator.
+  - `--purewings`: pure 3-cycles of `cycles.txt` (W 149); `--stagedwings`: the staged tables (W 162, 33 s more to build).
+  - The parity fix and the final corners/edges solve appear as their own lines in `-o` output.
+  - Whole cubes on n = 6 to 13, 16, 17, 20 and 21 replay SOLVED on the sticker simulator.
 - First run rebuilds the tables (all of them, including the oblique ones, but not the staged wing tables): about 10 minutes on a 16-core
   M3 Max, plus about 18 minutes for the mid tables the first time an odd n is solved, about 5 GB of memory.
   Cached in `~/.cache/certsolve` (`--cache DIR`, `--nopersist`; about 2 GB); later runs start in seconds.
@@ -152,11 +167,14 @@ bin/wingcheck certificate/wing/...                             # see its header 
 ```
 
 ```
-bin/wing3check certificate/wing/cycles.txt --maxn 12 --maxpar 20   # the 3-cycle method, 0.5 s
+bin/wing3check certificate/wing/relcycles.txt --relative   # the default (relative) method, 1 s
+bin/wing3check certificate/wing/cycles.txt                 # pure 3-cycles
 ```
 
 `wing3check` (`tools/wing3check.cpp`, built by `make`) checks four things:
-1. Every line is legal and a 3-cycle, and has no side effects on N 4..maxn at every depth.
+1. Every line is legal and a 3-cycle, and has no side effects on N 4..maxn at every depth.  With `--relative`
+   the 3-cycle is the relative effect R, and "no side effects" means centres keep their colour and every
+   corner, midge and other-orbit facelet ends where the line's outer turns alone take it.
 2. All 4,048 three-cycles are present, and the longest line.
 3. For all 793 cycle types of an even permutation of 24, some 3-cycle lowers need by one, and need is
    at most 12.  The 3-cycles are closed under conjugation and need depends only on cycle type, so one
@@ -196,6 +214,7 @@ the pair (2,3)/(3,2) of a 6x6x6 and valid for every pair (layers 2, 3 -> p+1, q+
 
 ## Whole-cube bound
 
-With k = (n-2)/2 (even n) or (n-3)/2 (odd n): even n: P k(k-1)/2 + (D + W) k + 11; odd n:
-P k(k-1)/2 + (D + M + W) k + 20, with D = 44, M = 39, W = 149, plus 4 once for the wing parity fix
-(W = 162 and no + 4 with the staged wings).  Centres only: drop W, the 4 and the corner term.
+With k = (n-2)/2 (even n) or (n-3)/2 (odd n): even n: P k(k-1)/2 + (D + W) k + 20 + 4; odd n:
+P k(k-1)/2 + (D + M + W) k + 20 + 4, with D = 44, M = 39, W = 113 (the 4 is the wing parity fix, the 20 the final
+3x3x3).  Pure 3-cycles: W = 149 and 11 instead of 20 on even n; staged: W = 162, no + 4.  Centres only: drop W,
+the 4 and the 20.  P = 80: even n 10 n^2 + 18.5 n - 53, odd n 10 n^2 + 18 n - 120 (n = 5: 220, 6: 418, 7: 496).
