@@ -74,8 +74,12 @@ The method:
    orbit in X even.
 2. **Each orbit.**  An even relative permutation p needs need(p) = (24 - #odd-length cycles of p)/2 <= 12
    three-cycles.  Some 3-cycle always lowers need by exactly one.  At a drifted frame F a line acts as
-   F^-1 R F, again a 3-cycle, so all 4,048 stay available.  certsolve runs a beam search (width 8) over such
-   sequences, tracking the frame.  The line for a 3-cycle comes from `relcycles.txt` (depth 2 -> d).
+   F^-1 R F, again a 3-cycle, so all 4,048 stay available.  The line for a 3-cycle comes from `relcycles.txt`
+   (depth 2 -> d).  certsolve interleaves the orbits (they share the frame): each step plays, over every
+   unsolved orbit, the line with the fewest moves per unit of need removed, from the 3-cycles and the
+   multi-cycle lines of `relcores.txt` (1,061 symmetry classes; expand under the 48 symmetries and inversion).
+   Each step costs at most 9 per unit of its own orbit's need, so the bound holds.  (`--wingorder seq`: one
+   orbit at a time, beam over 3-cycles only.)
 3. **Corners and edges last.**  One two-phase 3x3x3 solve, at most 20.  On odd n the edges are the midges.  On
    even n the solver starts a virtual frame with edges whose permutation parity matches the corners', tracks
    it through every outer turn, and solves corners + those edges; the paired wings come home with them.
@@ -83,8 +87,10 @@ The method:
    a corners-only solve).
 
 `relcycles.txt`: 4,048 lines, one per relative 3-cycle, lengths 5:864 6:2480 7:248 8:264 9:192.  To use it,
-compute each line's R on the 6x6x6 reference and index the lines by it.  Typical cost: about 57 moves per orbit
-at n = 20 (beam 8), against about 90 for pure 3-cycles (`cycles.txt`, W 149) and about 120 staged (W 162).
+compute each line's R on the 6x6x6 reference and index the lines by it.  Typical cost: about 46 moves per orbit
+at n = 20 (interleaved, with relcores.txt), 57 one orbit at a time, against about 90 for pure 3-cycles
+(`cycles.txt`, W 149) and about 120 staged (W 162).  `bin/wing3check certificate/wing/relcores.txt --cores`
+checks the multi-cycle lines' side effects.
 The final 3x3x3 then averages about 20 (two-phase stops at the first solution of at most 20).
 
 Pure 3-cycles (`--purewings`) keep corners and midges in place: the same method with `cycles.txt` (4,048 lines,

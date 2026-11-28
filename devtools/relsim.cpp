@@ -18,7 +18,8 @@ int main(int argc, char **argv) {
   printf("\n");
   if (argc < 2) { fprintf(stderr, "usage: relsim FILE [--n COUNT] [--beam B] [--seed S]\n"); return 1; }
   int count = 1000, beamW = 1;
-  double lambda = 0;  // > 0: accept any sequence that lowers need; rank by cost + lambda * need
+  double lambda = 0;
+  int orbits = 1;  // > 1: that many orbits share the frame; each step plays the cheapest line lowering any orbit  // > 0: accept any sequence that lowers need; rank by cost + lambda * need
   std::vector<std::string> extra;
   unsigned seed = 1;
   for (int i = 2; i < argc; i++) {
@@ -27,6 +28,7 @@ int main(int argc, char **argv) {
     else if (o == "--beam" && i + 1 < argc) beamW = atoi(argv[++i]);
     else if (o == "--seed" && i + 1 < argc) seed = atoi(argv[++i]);
     else if (o == "--lambda" && i + 1 < argc) lambda = atof(argv[++i]);
+    else if (o == "--orbits" && i + 1 < argc) orbits = atoi(argv[++i]);
     else if (o == "--extra" && i + 1 < argc) extra.push_back(argv[++i]);
     else { fprintf(stderr, "unknown option %s\n", o.c_str()); return 1; }
   }
@@ -76,6 +78,69 @@ int main(int argc, char **argv) {
   };
   // relative state from slots: slot[k] = slot of wing k; frame F[x] = slot of frame position x; r[k] = Finv[slot[k]]
   std::mt19937_64 rng(seed);
+  if (orbits > 1) {
+    // interleaved greedy over K orbits sharing one frame
+    auto relOf = [](const int *slot, const int *F, int *r) { int Fi[24]; for (int k = 0; k < 24; k++) Fi[F[k]] = k; for (int k = 0; k < 24; k++) r[k] = Fi[slot[k]]; };
+    long total = 0, seqTotal = 0;
+    for (int t = 0; t < count; t++) {
+      std::vector<std::array<int, 24>> slots(orbits);
+      for (auto &sl : slots) {
+        for (int k = 0; k < 24; k++) sl[k] = k;
+        while (true) {
+          std::shuffle(sl.begin(), sl.end(), rng);
+          bool sn[24] = {}; int c = 0;
+          for (int k = 0; k < 24; k++) if (!sn[k]) { c++; for (int j = k; !sn[j]; j = sl[j]) sn[j] = true; }
+          if (((24 - c) & 1) == 0) break;
+        }
+      }
+      for (int mode = 0; mode < 2; mode++) {  // 0: one orbit at a time (greedy), 1: interleaved greedy
+        auto S = slots;
+        int F[24];
+        for (int k = 0; k < 24; k++) F[k] = k;
+        long cost = 0;
+        while (true) {
+          int bestO = -1, bestA = -1;
+          double bestC = 1e9;
+          for (int o = 0; o < orbits; o++) {
+            int r[24];
+            relOf(S[o].data(), F, r);
+            const int nb = need(r);
+            if (nb == 0) continue;
+            for (size_t ai = 0; ai < algs.size(); ai++) {
+              const auto &a = algs[ai];
+              if (a.len >= bestC * (lambda > 0 ? 4 : 1)) continue;
+              int sl[24], F2[24], rc[24];
+              for (int k = 0; k < 24; k++) sl[k] = a.W[S[o][k]], F2[k] = a.G[F[k]];
+              relOf(sl, F2, rc);
+              const int drop = nb - need(rc);
+              if (lambda > 0 ? drop < 1 : drop != 1) continue;
+              const double sc = (double)a.len / drop;  // moves per unit of need
+              if (sc < bestC) bestO = o, bestA = ai, bestC = sc;
+            }
+            if (mode == 0 && bestO >= 0) break;  // sequential: the first unsolved orbit only
+          }
+          if (bestO < 0) break;
+          const auto &a = algs[bestA];
+          for (int o = 0; o < orbits; o++) {
+            int sl[24];
+            if (o == bestO) { for (int k = 0; k < 24; k++) sl[k] = a.W[S[o][k]]; }
+            else { for (int k = 0; k < 24; k++) sl[k] = S[o][k]; }
+            // other orbits: their slices are untouched, the outer turns move their wings like the frame
+            if (o != bestO) for (int k = 0; k < 24; k++) sl[k] = a.G[S[o][k]];
+            for (int k = 0; k < 24; k++) S[o][k] = sl[k];
+          }
+          int F2[24];
+          for (int k = 0; k < 24; k++) F2[k] = a.G[F[k]];
+          memcpy(F, F2, sizeof F);
+          cost += a.len;
+        }
+        (mode ? total : seqTotal) += cost;
+      }
+    }
+    printf("%d orbits sharing a frame, %d cubes: one at a time %.2f per orbit, interleaved %.2f per orbit\n", orbits, count,
+           (double)seqTotal / count / orbits, (double)total / count / orbits);
+    return 0;
+  }
   long tot = 0;
   int mx = 0;
   std::map<int, long> hist;
