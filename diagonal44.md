@@ -3,7 +3,8 @@
 For an agent on another project that wants to solve (or bound) the diagonal, mid and wing orbits of an
 n x n x n cube.  Everything here is in the public repository **https://github.com/rokicki/obliques**
 (local clone: `~/orbitsolve/repo`).  Paths below are relative to that repository unless absolute.
-Wings (2026-11-28): the default is now **3-cycles relative to the frame** (W = 113, `certificate/wing/relcycles.txt`),
+Wings (2026-11-28): the default is now **3-cycles relative to the frame** (W = 113, `certificate/wing/relcycles.txt`;
+with the pair lines of `relpairs.txt` W = **107** per orbit + 10 once, see below),
 which changes the solve order: the corners (and edges) are solved last, as one 3x3x3.  This is committed in the
 local clone `~/orbitsolve/repo`, pushed to GitHub 11-28 (with interleaving, relcores.txt, --wingsetup).
 
@@ -15,7 +16,7 @@ Metric: single-slice turn metric (SSTM): a quarter or half turn of any one layer
 |---|---|---|---|
 | diagonal (X-centres), every n | **D = 44** | D 10, U 16, side ring 18 | `certificate/diagonal/` (72 KB) |
 | mid (T-centres), odd n | **M = 39** | U and D 18, side ring 21 | `certificate/mid/` (244 KB) |
-| wing orbit, relative to the frame (keeps all centres; corners, midges and other wings move only as outer turns move them) | **W = 113, plus 4 once per cube** | one shared parity fix (4 + 5 per odd orbit) + at most 12 relative 3-cycles of at most 9 moves | `certificate/wing/relcycles.txt` (73 KB) |
+| wing orbit, relative to the frame (keeps all centres; corners, midges and other wings move only as outer turns move them) | **W = 107, plus 10 once per cube** | one shared parity fix (4 + 5 per odd orbit) + relative 3-cycles of at most 9 moves; when every unsolved orbit needs a 9-move 3-cycle, a pair line (<= 17) lowers two orbits at once | `certificate/wing/relcycles.txt` (73 KB) + `relpairs.txt` (34 KB) |
 | then corners and edges (midges on odd n, the paired wings on even n) | **20** | one 3x3x3 solve, God's number | none needed |
 | wing orbit, pure 3-cycles (keeps corners, midges, other wings in place; `--purewings`) | W = 149, plus 4 once | parity fix + at most 12 three-cycles of at most 12 moves | `certificate/wing/cycles.txt` (101 KB) |
 | wing orbit, staged (oldest, `--stagedwings`) | W = 162 | 4 wings 32, 4 wings 32, 5 wings 40, last 11 wings 58 | `certificate/wing/actions.txt` (144 KB) |
@@ -83,8 +84,17 @@ The method:
 3. **Corners and edges last.**  One two-phase 3x3x3 solve, at most 20.  On odd n the edges are the midges.  On
    even n the solver starts a virtual frame with edges whose permutation parity matches the corners', tracks
    it through every outer turn, and solves corners + those edges; the paired wings come home with them.
-4. **Bound.**  Per orbit 5 + 12 x 9 = **113**, plus 4 once, plus 20 once (on even n this replaces the 11 of
+4. **Bound.**  Per orbit 5 + 12 x 9 = 113, plus 4 once, plus 20 once (on even n this replaces the 11 of
    a corners-only solve).
+5. **Pairs: 107.**  `relpairs.txt` has 768 lines (one per class under the 48 symmetries; expand them): 6x6x6
+   sequences with depth 2 = one orbit and depth 3 = another (map to any two distinct orbit depths).  For every
+   ordered pair of relative 3-cycles whose relcycles.txt line has 9 moves (192 x 192), some image does both in
+   at most 17.  Index each image by (R of the depth-2 orbit with depth-3 turns deleted, R of the depth-3 orbit
+   with depth-2 turns deleted and 3 read as 2).  Step rule: play a line costing at most 8.5 per unit of need
+   (any 3-cycle of at most 8 moves) when one exists; otherwise every unsolved orbit needs a 9-move 3-cycle, and
+   with two or more unsolved play a pair line for two of them; only a last orbit alone takes 9-move steps.
+   Bound: 5 + 12 x 8.5 = **107** per orbit, plus 4 + 6 once, plus 20.  `bin/wingpaircheck
+   certificate/wing/relcycles.txt certificate/wing/relpairs.txt` checks it.
 
 `relcycles.txt`: 4,048 lines, one per relative 3-cycle, lengths 5:864 6:2480 7:248 8:264 9:192.  To use it,
 compute each line's R on the 6x6x6 reference and index the lines by it.  Typical cost: about 46 moves per orbit
@@ -220,7 +230,7 @@ the pair (2,3)/(3,2) of a 6x6x6 and valid for every pair (layers 2, 3 -> p+1, q+
 
 ## Whole-cube bound
 
-With k = (n-2)/2 (even n) or (n-3)/2 (odd n): even n: P k(k-1)/2 + (D + W) k + 20 + 4; odd n:
-P k(k-1)/2 + (D + M + W) k + 20 + 4, with D = 44, M = 39, W = 113 (the 4 is the wing parity fix, the 20 the final
-3x3x3).  Pure 3-cycles: W = 149 and 11 instead of 20 on even n; staged: W = 162, no + 4.  Centres only: drop W,
-the 4 and the 20.  P = 80: even n 10 n^2 + 18.5 n - 53, odd n 10 n^2 + 18 n - 120 (n = 5: 220, 6: 418, 7: 496).
+With k = (n-2)/2 (even n) or (n-3)/2 (odd n): even n: P k(k-1)/2 + (D + W) k + 20 + 10; odd n:
+P k(k-1)/2 + (D + M + W) k + 20 + 10, with D = 44, M = 39, W = 107 (the 10 is the wing parity fix 4 plus 6 for a
+last wing orbit alone, the 20 the final 3x3x3).  Pure 3-cycles: W = 149 and 11 instead of 20 on even n; staged: W = 162, no + 4.  Centres only: drop W,
+the 4 and the 20.  P = 80: even n 10 n^2 + 15.5 n - 41, odd n 10 n^2 + 15 n - 105 (n = 5: 220, 6: 412, 7: 490).

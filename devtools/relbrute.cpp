@@ -24,6 +24,7 @@ int main(int argc, char **argv) {
   printf("\n");
   if (argc < 3) { fprintf(stderr, "usage: relbrute MAXLEN OUT [--threads T] [--all]\n"); return 1; }
   const int maxLen = atoi(argv[1]);
+  if (maxLen < 2 || maxLen > 15) { fprintf(stderr, "MAXLEN must be 2..15\n"); return 1; }
   const std::string outFn = argv[2];
   int threads = std::max(1u, std::thread::hardware_concurrency());
   bool all = false;
@@ -86,8 +87,8 @@ int main(int argc, char **argv) {
     for (int b = 0; b < NM; b++) if (ok2(s, b)) roots.push_back({s, b});
   std::atomic<size_t> next{0};
   auto work = [&] {
-    uint8_t pos[8][120], gp[8][24];
-    int seq[8];
+    uint8_t pos[16][120], gp[16][24];  // index up to maxLen (<= 15)
+    int seq[16];
     std::map<std::string, std::pair<long, std::string>> myTypes;
     std::vector<std::string> myOut;
     long myLeaves = 0;
