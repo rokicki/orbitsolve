@@ -16,7 +16,7 @@ scrambled.  Same-coloured centre pieces are interchangeable.
 | P with boundary passes | **69** = UD 31 + AX 38 | checked (dry run): UD 31 gpubound PASS (2.21e14 colourings, 0 not solved, 11-13 01:01), AX 38 gpuaxbcheck PASS (1.47e14 positions, 0 not solved, 11-08 23:52); evidence ~/orbitsolve-certsafe/obl23pair-P69-evidence-2026-11-13 (UD 31) and -P71-evidence-2026-11-08 (AX 38); boundary certificates at home |
 | D, diagonal | 44 = 10 + 16 + 18 | certified (cert/diag/centres-first) |
 | M, mid (odd n) | 39 = 18 + 21 | certified (cert/mid/centres-first) |
-| W, wing orbit keeping centres | 162 = 32 + 32 + 40 + 58 | certified (cert/wing/centres-kept); 149 + 4 by 3-cycles is a sketch (journal.md) |
+| W, wing orbit keeping centres | 162 = 32 + 32 + 40 + 58 | certified (cert/wing/centres-kept); now **149 + 4 once** by parity fix + 3-cycles, certified 11-28 (repo certificate/wing/cycles.txt, wing3check; certsolve default); polynomials use 149 + 4 |
 | corners (even n) / corners + midges (odd n) | 11 / 20 | proved (full BFS / God's number) |
 
 With k = (n-2)/2 (even) or (n-3)/2 (odd): k(k-1)/2 oblique pairs, k diagonal orbits, k mid orbits (odd n),
@@ -26,21 +26,21 @@ k wing orbits.
 
 | P | status | whole cube, even n | whole cube, odd n | centres only, even n | centres only, odd n | n = 6, 7, 8 (whole) |
 |---|---|---|---|---|---|---|
-| 80 | certified (previous) | (80 n^2 + 344 n - 920) / 8 | (80 n^2 + 340 n - 1580) / 8 | (80 n^2 - 304 n + 288) / 8 | (80 n^2 - 308 n + 204) / 8 | 503, 590, 869 |
-| **79** | **certified** | (79 n^2 + 350 n - 928) / 8 | (79 n^2 + 348 n - 1595) / 8 | (79 n^2 - 298 n + 280) / 8 | (79 n^2 - 300 n + 189) / 8 | 502, 589, 866 |
-| 77 | checked (UD 35 + AX 42) | (77 n^2 + 362 n - 944) / 8 | (77 n^2 + 364 n - 1625) / 8 | (77 n^2 - 286 n + 264) / 8 | (77 n^2 - 284 n + 159) / 8 | 500, 587, 860 |
-| 76 | checked (34 + 42) | (76 n^2 + 368 n - 952) / 8 | (76 n^2 + 372 n - 1640) / 8 | (76 n^2 - 280 n + 256) / 8 | (76 n^2 - 276 n + 144) / 8 | 499, 586, 857 |
-| 75 | checked (34 + 41) | (75 n^2 + 374 n - 960) / 8 | (75 n^2 + 380 n - 1655) / 8 | (75 n^2 - 274 n + 248) / 8 | (75 n^2 - 268 n + 129) / 8 | 498, 585, 854 |
-| 74 | checked (34 + 40) | (74 n^2 + 380 n - 968) / 8 | (74 n^2 + 388 n - 1670) / 8 | (74 n^2 - 268 n + 240) / 8 | (74 n^2 - 260 n + 114) / 8 | 497, 584, 851 |
-| 73 | checked (33 + 40) | (73 n^2 + 386 n - 976) / 8 | (73 n^2 + 396 n - 1685) / 8 | (73 n^2 - 262 n + 232) / 8 | (73 n^2 - 252 n + 99) / 8 | 496, 583, 848 |
-| 72 | checked (33 + 39) | (72 n^2 + 392 n - 984) / 8 | (72 n^2 + 404 n - 1700) / 8 | (72 n^2 - 256 n + 224) / 8 | (72 n^2 - 244 n + 84) / 8 | 495, 582, 845 |
-| 71 | checked (33 + 38), dry run | (71 n^2 + 398 n - 992) / 8 | (71 n^2 + 412 n - 1715) / 8 | (71 n^2 - 250 n + 216) / 8 | (71 n^2 - 236 n + 69) / 8 | 494, 581, 842 |
-| 70 | checked (32 + 38), dry run | (70 n^2 + 404 n - 1000) / 8 | (70 n^2 + 420 n - 1730) / 8 | (70 n^2 - 244 n + 208) / 8 | (70 n^2 - 228 n + 54) / 8 | 493, 580, 839 |
-| **69** | **checked (31 + 38)**, dry run; certificate at home | (69 n^2 + 410 n - 1008) / 8 | (69 n^2 + 428 n - 1745) / 8 | (69 n^2 - 238 n + 200) / 8 | (69 n^2 - 220 n + 39) / 8 | 492, 579, 836 |
+| 80 | certified (previous) | (80 n^2 + 292 n - 784) / 8 | (80 n^2 + 288 n - 1392) / 8 | (80 n^2 - 304 n + 288) / 8 | (80 n^2 - 308 n + 204) / 8 | 481, 568, 834 |
+| **79** | **certified** | (79 n^2 + 298 n - 792) / 8 | (79 n^2 + 296 n - 1407) / 8 | (79 n^2 - 298 n + 280) / 8 | (79 n^2 - 300 n + 189) / 8 | 480, 567, 831 |
+| 77 | checked (UD 35 + AX 42) | (77 n^2 + 310 n - 808) / 8 | (77 n^2 + 312 n - 1437) / 8 | (77 n^2 - 286 n + 264) / 8 | (77 n^2 - 284 n + 159) / 8 | 478, 565, 825 |
+| 76 | checked (34 + 42) | (76 n^2 + 316 n - 816) / 8 | (76 n^2 + 320 n - 1452) / 8 | (76 n^2 - 280 n + 256) / 8 | (76 n^2 - 276 n + 144) / 8 | 477, 564, 822 |
+| 75 | checked (34 + 41) | (75 n^2 + 322 n - 824) / 8 | (75 n^2 + 328 n - 1467) / 8 | (75 n^2 - 274 n + 248) / 8 | (75 n^2 - 268 n + 129) / 8 | 476, 563, 819 |
+| 74 | checked (34 + 40) | (74 n^2 + 328 n - 832) / 8 | (74 n^2 + 336 n - 1482) / 8 | (74 n^2 - 268 n + 240) / 8 | (74 n^2 - 260 n + 114) / 8 | 475, 562, 816 |
+| 73 | checked (33 + 40) | (73 n^2 + 334 n - 840) / 8 | (73 n^2 + 344 n - 1497) / 8 | (73 n^2 - 262 n + 232) / 8 | (73 n^2 - 252 n + 99) / 8 | 474, 561, 813 |
+| 72 | checked (33 + 39) | (72 n^2 + 340 n - 848) / 8 | (72 n^2 + 352 n - 1512) / 8 | (72 n^2 - 256 n + 224) / 8 | (72 n^2 - 244 n + 84) / 8 | 473, 560, 810 |
+| 71 | checked (33 + 38), dry run | (71 n^2 + 346 n - 856) / 8 | (71 n^2 + 360 n - 1527) / 8 | (71 n^2 - 250 n + 216) / 8 | (71 n^2 - 236 n + 69) / 8 | 472, 559, 807 |
+| 70 | checked (32 + 38), dry run | (70 n^2 + 352 n - 864) / 8 | (70 n^2 + 368 n - 1542) / 8 | (70 n^2 - 244 n + 208) / 8 | (70 n^2 - 228 n + 54) / 8 | 471, 558, 804 |
+| **69** | **checked (31 + 38)**, dry run; certificate at home | (69 n^2 + 358 n - 872) / 8 | (69 n^2 + 376 n - 1557) / 8 | (69 n^2 - 238 n + 200) / 8 | (69 n^2 - 220 n + 39) / 8 | 470, 557, 801 |
 
 P = (1ud + 2ud) + (3ax + 4op): 35 + 45 plain = 80 (34 + 45 = 79 on the working tables); with boundary passes UD 34..31 and AX 42..38 (scoreboard.md), 31 + 38 = 69.
-Whole cube: P (n-2)(n-4)/8 + (n-2)/2 (D + W) + 11 (even), P (n-3)(n-5)/8 + (n-3)/2 (D + M + W) + 20 (odd);
-centres only: drop W and the corner term.
+Whole cube: P (n-2)(n-4)/8 + (n-2)/2 (D + W) + 11 + 4 (even), P (n-3)(n-5)/8 + (n-3)/2 (D + M + W) + 20 + 4 (odd), W = 149;
+centres only: drop W, the 4 and the corner term.
 
 ## Published bounds for comparison (2026-11-06)
 
@@ -111,10 +111,10 @@ and corners may be scrambled until their own stages.  With k = (n-2)/2 (even) or
 | diagonal (X-centre) orbit, D | k | D 10, U 16 (D kept), LFRB 18 (U, D kept) | **44** | none | certified |
 | corners (even n) | 1 | one stage, face turns only | **11** | none | exact (full BFS) |
 | corners + midges (odd n) | 1 | one 3x3x3 solve (always a legal 3x3x3 position: earlier stages turn only faces and non-middle slices, apart from mid algorithms that restore the middle centre) | **20** | none | God's number |
-| wing orbit, W | k | 4 wings 32, 4 wings 32, 5 wings 40, last 11 wings 58 (keep every centre, corners, midges, other wing orbits; parity in the last stage) | **162** | none | certified (149 + 4 once by 3-cycles: sketch) |
+| wing orbit, W | k | 4 wings 32, 4 wings 32, 5 wings 40, last 11 wings 58 (keep every centre, corners, midges, other wing orbits; parity in the last stage) | **162** | none | certified; now **149 + 4 once** by parity fix + 3-cycles (certified 11-28, repo certificate/wing/cycles.txt) |
 
-Even n: P k(k-1)/2 + (D + W) k + 11 with k = (n-2)/2, which is the polynomial above; odd n: P k(k-1)/2 +
-(D + M + W) k + 20 with k = (n-3)/2.  Centres only: P k(k-1)/2 + D k (+ M k on odd n).
+Even n: P k(k-1)/2 + (D + W) k + 11 + 4 with k = (n-2)/2, which is the polynomial above; odd n: P k(k-1)/2 +
+(D + M + W) k + 20 + 4 with k = (n-3)/2 (W = 149; the + 4 is the wing parity fix).  Centres only: P k(k-1)/2 + D k (+ M k on odd n).
 
 ## Status (2026-11-24)
 
@@ -210,7 +210,7 @@ Each directory holds MANIFEST and stages/ (plus boundaries/ where approved); che
 | UD 34 evidence (1ud/2ud boundary blocks, boundcheck PASS) | ~/orbitsolve-certsafe/obl23pair-UD34-evidence-2026-11-04 |
 | 3ax/4op working certificate | ~/orbitsolve-certsafe/obl23pair-axis-2026-10-29 (3ax c45, 4op c32) |
 | P 80 with the rings (superseded) | ~/orbitsolve-certsafe/obl23pair-relaxed-P80-2026-10-27 |
-| D 44, M 39, W 162 | cert/diag/centres-first, cert/mid/centres-first, cert/wing/centres-kept |
+| D 44, M 39, W 162 (staged) / 149 + 4 (3-cycles) | cert/diag/centres-first, cert/mid/centres-first, cert/wing/centres-kept; repo certificate/wing/cycles.txt (= cert/wing3/cycles.txt) |
 
 ## Open
 

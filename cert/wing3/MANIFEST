@@ -1,0 +1,19 @@
+wing orbit by one parity fix + 3-cycles (certsolve --wing3; checker devtools/wing3check.cpp)
+
+cycles.txt: 4048 lines, one solving sequence for each 3-cycle of the 24 wings of one orbit (the cheapest
+among cert/wing actions.txt and the twsearch-optimal 3-cycles of certruns/wing-centres-kept/pools/wing3opt_cp.cls,
+under the 48 symmetries and inversion; actions.txt alone gives every 3-cycle but worst 13).  Copy in the repo:
+certificate/wing/cycles.txt (certsolve default).  Reference 6x6x6, moves of depth 1 and 2;
+depth 2 stands for the orbit's slice depth.  Each line keeps every centre colour-solved and corners,
+midges and the other wing orbits in place.  Lengths 8:2400 9:912 10:640 11:48 12:48, longest 12.
+
+Method: parity fix S D2 S D2 S D2 S D2 S, S = a clockwise quarter turn dF of the slice of every wing orbit
+d with an odd permutation (4 + 5x moves for x such orbits, once for the whole cube); then each orbit is
+an even permutation, solved by at most (24 - #odd-length cycles)/2 <= 12 lines.
+Bound: W = 5 + 12 x 12 = 149 per wing orbit, plus 4 once.
+
+wing3check cycles.txt --maxn 12 --maxpar 20 (2026-11-28): PASS
+  1. 4048 lines, legal, each a 3-cycle, no side effect on N 6..12 every depth (also run to N 16)
+  2. all 4048 3-cycles, longest 12
+  3. all 793 even cycle types have a 3-cycle lowering need by one; largest need 12
+  4. parity fix: 1515 (size, odd-orbit set) cases on N 4..20, none fail
