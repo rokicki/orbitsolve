@@ -507,3 +507,11 @@ conjugation-wrapper term. The DP then picks the crossover per (Mx, My) rather
 than anyone hard-coding n ≈ 60. n=4 is the clean test case: with a single orbit
 there is no sharing to lose, so bespoke must win outright there or the premise
 is wrong.
+
+## License
+
+This work is dual-licensed under the Mozilla Public License 2.0 and GPL 3.0 (or
+any later version). If you use this work, you can choose either (or both) license terms to adhere to.
+The license texts are in `LICENSE-MPL.md` and `LICENSE-GPL.md`.
+
+`SPDX-License-Identifier: MPL-2.0 OR GPL-3.0-or-later`
