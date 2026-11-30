@@ -16,7 +16,7 @@ scrambled.  Same-coloured centre pieces are interchangeable.
 | P with boundary passes | **69** = UD 31 + AX 38 | checked (dry run): UD 31 gpubound PASS (2.21e14 colourings, 0 not solved, 11-13 01:01), AX 38 gpuaxbcheck PASS (1.47e14 positions, 0 not solved, 11-08 23:52); evidence ~/orbitsolve-certsafe/obl23pair-P69-evidence-2026-11-13 (UD 31) and -P71-evidence-2026-11-08 (AX 38); boundary certificates at home |
 | D, diagonal | 44 = 10 + 16 + 18 | certified (cert/diag/centres-first) |
 | M, mid (odd n) | 39 = 18 + 21 | certified (cert/mid/centres-first) |
-| W, wing orbit keeping centres | 162 = 32 + 32 + 40 + 58 | certified (cert/wing/centres-kept); 149 + 4 once by pure 3-cycles (11-28); 113 + 4 once by 3-cycles relative to the frame + a final 3x3x3 (20, also on even n), certified 11-28 (repo certificate/wing/relcycles.txt, wing3check --relative); now **107 + 10 once** with pair lines when every orbit needs a 9-move 3-cycle, certified 11-28 (relpairs.txt, wingpaircheck; certsolve default); polynomials use it |
+| W, wing orbit keeping centres | **107** + 10 once (+ final 3x3x3 20) | certified 11-28: relative 3-cycles + pair lines when every orbit needs a 9-move 3-cycle (repo certificate/wing/relcycles.txt + relpairs.txt, wing3check --relative, wingpaircheck; certsolve default); polynomials use it.  Earlier: 113 + 4 (relative 3-cycles), 149 + 4 (pure 3-cycles, corners kept; certsolve --purewings), 162 = 32 + 32 + 40 + 58 (staged, cert/wing/centres-kept) |
 | corners (even n) / corners + midges (odd n) | 11 / 20 | proved (full BFS / God's number) |
 
 With k = (n-2)/2 (even) or (n-3)/2 (odd): k(k-1)/2 oblique pairs, k diagonal orbits, k mid orbits (odd n),
@@ -42,7 +42,7 @@ P = (1ud + 2ud) + (3ax + 4op): 35 + 45 plain = 80 (34 + 45 = 79 on the working t
 Whole cube: P (n-2)(n-4)/8 + (n-2)/2 (D + W) + 20 + 10 (even), P (n-3)(n-5)/8 + (n-3)/2 (D + M + W) + 20 + 10 (odd), W = 107 (relative 3-cycles + pair lines; + 6 once more, final 3x3x3 20);
 centres only: drop W, the 4 and the 20.
 
-## Published bounds for comparison (2026-11-06)
+## Published bounds for comparison (2026-11-06; ours with W 107, 11-30)
 
 Our metric is the single-slice turn metric (SSTM: any one layer, quarter or half turn, counts 1). OBTM (outer block
 turn metric) counts a turn of an outer block of k layers as 1, so k SSTM moves can be 1 OBTM move. An OBTM bound B for
@@ -50,17 +50,18 @@ the 5x5x5 (blocks of at most 2 layers) gives SSTM <= 2B.
 
 | n | best published upper bound | in SSTM | ours, P 79 (certified) | ours, P 69 (GPU boundary pass) |
 |---|---|---|---|---|
-| 4 | 53 SSTM, 55 OBTM, 53 BTM (Shuang Chen, March 2015) [1][2] | 53 | 217 | 217 |
-| 5 | 130 OBTM (xyzzy, Speedsolving forum, 2018-05-20; community computation, not independently checked) [3] | <= 260 (from 130 OBTM) | 265 | 265 |
-| 6 | none found (lower bound 72 SSTM [4]) | - | 502 | 492 |
-| 7 | none found (lower bound 95 SSTM [4]) | - | 589 | 579 |
-| 8 | none found | - | 866 | 836 |
-| 9 | none found | - | 992 | 962 |
-| 10 | none found | - | 1309 | 1249 |
+| 4 | 53 SSTM, 55 OBTM, 53 BTM (Shuang Chen, March 2015) [1][2] | 53 | 181 | 181 |
+| 5 | 130 OBTM (xyzzy, Speedsolving forum, 2018-05-20; community computation, not independently checked) [3] | <= 260 (from 130 OBTM) | 220 | 220 |
+| 6 | none found (lower bound 72 SSTM [4]) | - | 411 | 401 |
+| 7 | none found (lower bound 95 SSTM [4]) | - | 489 | 479 |
+| 8 | none found | - | 720 | 690 |
+| 9 | none found | - | 837 | 807 |
+| 10 | none found | - | 1108 | 1048 |
 | N | Theta(N^2 / log N) (Demaine et al. 2011; constants not given) [5] | - | ~P N^2 / 8 | ~8.6 N^2 |
 
-- For 4x4x4 and 5x5x5 the published reduction methods (phase searches over whole-cube subgroups) are far better
-  than ours, which solves one orbit at a time. From 6x6x6 on, we found no published explicit upper bound in any
+- For 4x4x4 the published reduction methods (phase searches over whole-cube subgroups) are far better than ours,
+  which solves one orbit at a time; for 5x5x5 ours (220) is now below the 260 SSTM the 130 OBTM bound gives
+  (xyzzy's SSTM length may be lower; not published). From 6x6x6 on, we found no published explicit upper bound in any
   metric, only lower bounds [4] and the asymptotic order [5].
 - 4x4x4 history [2]: Norskog 79 slice turns (2006), 68 then 67 block turns (2007); Chen 57 OBTM (2013); Rokicki 57
   OBTM confirmed, 56 SSTM, 53 BTM (2015); Chen 55 OBTM, 53 SSTM (2015). A forum post claims 54 OBTM; not
@@ -111,7 +112,7 @@ and corners may be scrambled until their own stages.  With k = (n-2)/2 (even) or
 | diagonal (X-centre) orbit, D | k | D 10, U 16 (D kept), LFRB 18 (U, D kept) | **44** | none | certified |
 | corners (even n) | 1 | one stage, face turns only | **11** | none | exact (full BFS) |
 | corners + midges (odd n) | 1 | one 3x3x3 solve (always a legal 3x3x3 position: earlier stages turn only faces and non-middle slices, apart from mid algorithms that restore the middle centre) | **20** | none | God's number |
-| wing orbit, W | k | 4 wings 32, 4 wings 32, 5 wings 40, last 11 wings 58 (keep every centre, corners, midges, other wing orbits; parity in the last stage) | **162** | none | certified; 149 + 4 once by pure 3-cycles; 113 + 4 once relative to the frame, corners + edges last as a 3x3x3 (20); now **107 + 10 once** with pair lines (certified 11-28, repo certificate/wing/relcycles.txt + relpairs.txt) |
+| wing orbit, W | k | relative to the corner/edge frame: one parity fix for all orbits, then 3-cycles (pair lines when every one needs 9 moves); corners + edges last as one 3x3x3 (20) | **107** + 10 once | none | certified 11-28 (repo certificate/wing/relcycles.txt + relpairs.txt); earlier 113 + 4, 149 + 4 (pure 3-cycles), 162 (staged: 32 + 32 + 40 + 58) |
 
 Even n: P k(k-1)/2 + (D + W) k + 20 + 10 with k = (n-2)/2, which is the polynomial above; odd n: P k(k-1)/2 +
 (D + M + W) k + 20 + 10 with k = (n-3)/2 (W = 107; the + 10 is the wing parity fix 4 + the last wing orbit alone 6, the 20 the final 3x3x3).  Centres only: P k(k-1)/2 + D k (+ M k on odd n).
@@ -210,7 +211,7 @@ Each directory holds MANIFEST and stages/ (plus boundaries/ where approved); che
 | UD 34 evidence (1ud/2ud boundary blocks, boundcheck PASS) | ~/orbitsolve-certsafe/obl23pair-UD34-evidence-2026-11-04 |
 | 3ax/4op working certificate | ~/orbitsolve-certsafe/obl23pair-axis-2026-10-29 (3ax c45, 4op c32) |
 | P 80 with the rings (superseded) | ~/orbitsolve-certsafe/obl23pair-relaxed-P80-2026-10-27 |
-| D 44, M 39, W 162 (staged) / 149 + 4 (3-cycles) | cert/diag/centres-first, cert/mid/centres-first, cert/wing/centres-kept; repo certificate/wing/cycles.txt (= cert/wing3/cycles.txt) |
+| D 44, M 39, W 107 + 10 (relative + pair lines) / 113 + 4 / 149 + 4 (pure 3-cycles) / 162 (staged) | cert/diag/centres-first, cert/mid/centres-first; repo certificate/wing/relpairs.txt + relcycles.txt, cycles.txt (= cert/wing3/cycles.txt); cert/wing/centres-kept |
 
 ## Open
 
