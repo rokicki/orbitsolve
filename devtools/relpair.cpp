@@ -19,6 +19,7 @@
 #include <atomic>
 #include <functional>
 #include <thread>
+#include <mutex>
 
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 typedef std::array<int8_t, 24> P24;
@@ -32,6 +33,11 @@ int main(int argc, char **argv) {
   int batchL = 0;  // --batch L: also seed with batches A1 A2 B A2^-1 A1^-1 (B outer, length <= L, net 0 mod 4 on the
                    // faces cut by the axis; A1, A2 products of each orbit's two slices on that axis): cost |B| + 2(|A1|+|A2|)
   int threads = 8;
+  bool triples = false;
+  int m1max = 10;  // --m1max L: longest first line in triples (setups up to 3 outer turns when L > 10)  // --triples: bound triples (t1, t2, t3) of 9-move 3-cycles: a line M1 for one (setup of up to
+                         // 2 outer turns + a core, at most 10 moves), then the pair table at the frame M1 leaves
+  std::string toutFn;  // --tout FILE: one three-orbit line (8x8x8: depths 2, 3, 4 = three orbits) per class (under the
+                       // 48 symmetries and the 6 orders of the orbits) of triples of 9-move 3-cycles, <= 24 moves
   std::string outFn;  // --out FILE: one two-depth line (depth 2 = first orbit, depth 3 = second, 6x6x6) per symmetry
                       // class of the pairs whose 3-cycles both cost 9 (the only pairs certsolve needs)
   for (int i = 1; i < argc; i++) {
@@ -40,6 +46,9 @@ int main(int argc, char **argv) {
     else if (o == "--batch" && i + 1 < argc) batchL = atoi(argv[++i]);
     else if (o == "--threads" && i + 1 < argc) threads = atoi(argv[++i]);
     else if (o == "--out" && i + 1 < argc) outFn = argv[++i];
+    else if (o == "--triples") triples = true;
+    else if (o == "--m1max" && i + 1 < argc) m1max = atoi(argv[++i]);
+    else if (o == "--tout" && i + 1 < argc) toutFn = argv[++i];
     else if (o.size() > 1 && o[0] == '-') { fprintf(stderr, "unknown option %s\n", o.c_str()); return 1; }
     else files.push_back(o);
   }
@@ -263,6 +272,91 @@ int main(int argc, char **argv) {
     e.first++;
     e.second = std::max(e.second, (int)cost2[p]);
   }
+  if (triples) {
+    // lines realizing a 9-move 3-cycle: setup h (0..2 outer turns) + core c (lines[]), effect h^-1 Rc h, outer G = Gc h
+    std::vector<int> nineIdx(NC, -1), nine;
+    for (int i = 0; i < NC; i++) if (cost1[i] == 9) nineIdx[i] = nine.size(), nine.push_back(i);
+    const int N9 = nine.size();
+    struct TL { P24 G; int len; };
+    std::vector<std::vector<TL>> tl(N9);
+    std::vector<std::vector<cc::Mv>> setups = {{}};
+    for (int f = 0; f < 6; f++) for (int a = 1; a <= 3; a++) setups.push_back({{f, 1, a}});
+    for (int f = 0; f < 6; f++) for (int a = 1; a <= 3; a++) for (int g = 0; g < 6; g++) for (int b = 1; b <= 3; b++) if (g != f) setups.push_back({{f, 1, a}, {g, 1, b}});
+    if (m1max > 10) {
+      const size_t n2 = setups.size();
+      for (size_t i = 19; i < n2; i++) for (int h = 0; h < 6; h++) for (int c = 1; c <= 3; c++) if (h != setups[i][1].face) { auto v = setups[i]; v.push_back({h, 1, c}); setups.push_back(v); }
+    }
+    std::vector<P24> HS;
+    for (auto &h : setups) { P24 H; for (int k = 0; k < 24; k++) H[k] = k; for (auto &m : h) for (int k = 0; k < 24; k++) H[k] = mw[m.face][1][m.amt][H[k]]; HS.push_back(H); }
+    long nl = 0;
+    for (auto &L : lines)
+      for (size_t hi = 0; hi < setups.size(); hi++) {
+        const int len = L.len + setups[hi].size();
+        if (len > m1max) continue;
+        const int e = conjId(HS[hi], L.id);
+        if (nineIdx[e] < 0) continue;
+        TL t;
+        for (int k = 0; k < 24; k++) t.G[k] = L.G[HS[hi][k]];  // G = Gc o H (H first)
+        t.len = len;
+        tl[nineIdx[e]].push_back(t);
+        nl++;
+      }
+    // keep per 3-cycle one line per distinct G (shortest)
+    for (auto &v : tl) {
+      std::sort(v.begin(), v.end(), [](const TL &a, const TL &b) { return a.G != b.G ? a.G < b.G : a.len < b.len; });
+      v.erase(std::unique(v.begin(), v.end(), [](const TL &a, const TL &b) { return a.G == b.G; }), v.end());
+    }
+    long tot = 0;
+    for (auto &v : tl) tot += v.size();
+    printf("triples: %d 9-move 3-cycles; lines of <= 10 realizing them: %ld (%ld distinct frames)\n", N9, nl, tot);
+    std::vector<std::vector<int>> cjL(N9);  // not used
+    std::atomic<int> nextI{0};
+    std::vector<std::array<long, 40>> H(threads);
+    for (auto &h : H) h.fill(0);
+    std::mutex wm;
+    std::vector<int> worstT;
+    auto work = [&](int tid) {
+      for (int a; (a = nextI.fetch_add(1)) < N9;) {
+        for (int b = 0; b < N9; b++)
+          for (int c = 0; c < N9; c++) {
+            const int t[3] = {nine[a], nine[b], nine[c]};
+            const int ti[3] = {a, b, c};
+            int best = 99;
+            for (int first = 0; first < 3 && best > 24; first++) {
+              const int x = first, y = (first + 1) % 3, z = (first + 2) % 3;
+              for (auto &L : tl[ti[x]]) {
+                if (L.len + 10 >= best) continue;
+                P24 Gv; for (int k = 0; k < 24; k++) Gv[L.G[k]] = k;  // the pair line must realize G t G^-1 (total = G^-1 R2 G)
+                const int ey = conjId(Gv, t[y]), ez = conjId(Gv, t[z]);
+                const int c2 = cost2[(size_t)ey * NC + ez];
+                if (L.len + c2 < best) best = L.len + c2;
+              }
+            }
+            H[tid][std::min(best, 39)]++;
+            if (best >= 26) { std::lock_guard<std::mutex> g(wm); if (worstT.size() < 3) worstT = {a, b, c}; }
+          }
+      }
+    };
+    std::vector<std::thread> th;
+    for (int t = 0; t < threads; t++) th.emplace_back(work, t);
+    for (auto &x : th) x.join();
+    std::array<long, 40> all{};
+    for (auto &h : H) for (int i = 0; i < 40; i++) all[i] += h[i];
+    printf("triple costs (first-found <= 24 stops early):");
+    for (int i = 0; i < 40; i++) if (all[i]) printf(" %d:%ld", i, all[i]);
+    printf("\n(%.0fs)\n", now() - t0);
+  }
+  // step-rule thresholds: with threshold th (play singles at <= th per unit), every pair of 3-cycles both costing
+  // more than th must be doable jointly in <= 2 th
+  for (int t2 = 13; t2 <= 17; t2++) {
+    long over = 0, region = 0;
+    for (size_t p = 0; p < cost2.size(); p++) {
+      if (2 * cost1[p / NC] <= t2 || 2 * cost1[p % NC] <= t2) continue;
+      region++;
+      if (cost2[p] > t2) over++;
+    }
+    printf("threshold %.1f: pairs of 3-cycles both above it %ld, of those joint cost > %d: %ld\n", t2 / 2.0, region, t2, over);
+  }
   printf("by single costs (c1,c2): pairs, worst joint\n");
   for (auto &[k, e] : by) printf("  (%d,%d) %ld worst %d\n", k.first, k.second, e.first, e.second);
   // ---- reconstruction: the two-depth line of a pair (6x6x6: depth 2 = first orbit, depth 3 = second)
@@ -412,6 +506,115 @@ int main(int argc, char **argv) {
     long cov = 0;
     for (size_t p = 0; p < E.size(); p++) if (cost1[p / NC] == 9 && cost1[p % NC] == 9 && covered[p]) cov++;
     printf("wrote %s: %ld lines (symmetry classes) covering %ld of %ld pairs of cost-9 3-cycles, longest %d\n", outFn.c_str(), classes, cov, need99, longest);
+  }
+  if (!toutFn.empty()) {
+    std::vector<int> nineIdx(NC, -1), nine;
+    for (int i = 0; i < NC; i++) if (cost1[i] == 9) nineIdx[i] = nine.size(), nine.push_back(i);
+    const int N9 = nine.size();
+    std::vector<std::vector<cc::Mv>> setups = {{}};
+    for (int f = 0; f < 6; f++) for (int a = 1; a <= 3; a++) setups.push_back({{f, 1, a}});
+    for (int f = 0; f < 6; f++) for (int a = 1; a <= 3; a++) for (int g = 0; g < 6; g++) for (int b = 1; b <= 3; b++) if (g != f) setups.push_back({{f, 1, a}, {g, 1, b}});
+    if (m1max > 10) {
+      const size_t n2 = setups.size();
+      for (size_t i = 19; i < n2; i++) for (int h = 0; h < 6; h++) for (int c = 1; c <= 3; c++) if (h != setups[i][1].face) { auto v = setups[i]; v.push_back({h, 1, c}); setups.push_back(v); }
+    }
+    std::vector<P24> HS;
+    for (auto &h : setups) { P24 H; for (int k = 0; k < 24; k++) H[k] = k; for (auto &m : h) for (int k = 0; k < 24; k++) H[k] = mw[m.face][1][m.amt][H[k]]; HS.push_back(H); }
+    struct TL { P24 G; int len; int li, hi; };
+    std::vector<std::vector<TL>> tl(N9);
+    for (size_t li = 0; li < lines.size(); li++)
+      for (size_t hi = 0; hi < setups.size(); hi++) {
+        const int len = lines[li].len + setups[hi].size();
+        if (len > m1max) continue;
+        const int e = conjId(HS[hi], lines[li].id);
+        if (nineIdx[e] < 0) continue;
+        TL t;
+        for (int k = 0; k < 24; k++) t.G[k] = lines[li].G[HS[hi][k]];
+        t.len = len, t.li = li, t.hi = hi;
+        tl[nineIdx[e]].push_back(t);
+      }
+    for (auto &v : tl) {
+      std::sort(v.begin(), v.end(), [](const TL &a, const TL &b) { return a.G != b.G ? a.G < b.G : a.len < b.len; });
+      v.erase(std::unique(v.begin(), v.end(), [](const TL &a, const TL &b) { return a.G == b.G; }), v.end());
+      std::stable_sort(v.begin(), v.end(), [](const TL &a, const TL &b) { return a.len < b.len; });
+    }
+    std::vector<std::pair<std::array<int, 6>, bool>> syms;
+    int perm[3] = {0, 1, 2};
+    do for (int sg = 0; sg < 8; sg++) {
+      int M[3][3] = {};
+      for (int r = 0; r < 3; r++) M[r][perm[r]] = (sg >> r & 1) ? -1 : 1;
+      const int det = M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
+      std::array<int, 6> fm;
+      for (int f = 0; f < 6; f++) {
+        const auto n = cc::Cube::normalOf(f);
+        std::array<int, 3> w = {M[0][0] * n[0] + M[0][1] * n[1] + M[0][2] * n[2], M[1][0] * n[0] + M[1][1] * n[1] + M[1][2] * n[2], M[2][0] * n[0] + M[2][1] * n[1] + M[2][2] * n[2]};
+        for (int g = 0; g < 6; g++) if (cc::Cube::normalOf(g) == w) fm[f] = g;
+      }
+      syms.push_back({fm, det < 0});
+    } while (std::next_permutation(perm, perm + 3));
+    // effect of a three-depth line on orbit with slice depth dd (others' slices deleted, dd read as 2)
+    auto effOn = [&](const std::vector<cc::Mv> &mv, int dd) {
+      std::vector<cc::Mv> m1;
+      for (auto m : mv) { if (m.depth == 1) m1.push_back(m); else if (m.depth == dd) { m.depth = 2; m1.push_back(m); } }
+      P24 R, G;
+      effect(m1, R, G);
+      const int k = key3(R.data());
+      return k < 0 ? -1 : idOf[k];
+    };
+    std::vector<char> cov((size_t)N9 * N9 * N9, 0);
+    auto tix = [&](int a, int b, int c) { return ((size_t)a * N9 + b) * N9 + c; };
+    FILE *o = fopen(toutFn.c_str(), "w");
+    long classes = 0;
+    int longest = 0;
+    std::map<int, long> lh;
+    for (int a = 0; a < N9; a++)
+      for (int b = 0; b < N9; b++)
+        for (int c = 0; c < N9; c++) {
+          if (cov[tix(a, b, c)]) continue;
+          const int t[3] = {nine[a], nine[b], nine[c]}, ti[3] = {a, b, c};
+          int best = 99, bx = -1;
+          const TL *bl = nullptr;
+          size_t bp = 0;
+          for (int x = 0; x < 3; x++) {
+            const int y = (x + 1) % 3, z = (x + 2) % 3;
+            for (auto &L : tl[ti[x]]) {
+              if (L.len + 10 >= best) break;
+              P24 Gv; for (int k = 0; k < 24; k++) Gv[L.G[k]] = k;  // the pair line must realize G t G^-1 (total = G^-1 R2 G)
+                const int ey = conjId(Gv, t[y]), ez = conjId(Gv, t[z]);
+              const size_t p = (size_t)ey * NC + ez;
+              if (L.len + cost2[p] < best) best = L.len + cost2[p], bx = x, bl = &L, bp = p;
+            }
+          }
+          if (best > 24) { fprintf(stderr, "triple over 24\n"); return 1; }
+          // the line: M1 (setup + core) at depth bx + 2, then the pair line with depth 2 -> role y, 3 -> role z
+          const int y = (bx + 1) % 3, z = (bx + 2) % 3;
+          std::vector<cc::Mv> seq, core;
+          for (auto &m : setups[bl->hi]) seq.push_back(m);
+          cc::parseMoves(lines[bl->li].text, core);
+          for (auto m : core) { if (m.depth == 2) m.depth = bx + 2; seq.push_back(m); }
+          for (auto m : seqOf(bp)) { if (m.depth == 2) m.depth = y + 2; else if (m.depth == 3) m.depth = z + 2; seq.push_back(m); }
+          if ((int)seq.size() != best) { fprintf(stderr, "triple line length %zu != %d\n", seq.size(), best); return 1; }
+          if (effOn(seq, 2) != t[0] || effOn(seq, 3) != t[1] || effOn(seq, 4) != t[2]) { fprintf(stderr, "triple line effect mismatch\n"); return 1; }
+          classes++;
+          longest = std::max(longest, best);
+          lh[best]++;
+          fprintf(o, "%s\n", text(seq).c_str());
+          for (auto &[fm, refl] : syms) {
+            std::vector<cc::Mv> s2;
+            for (auto &m : seq) s2.push_back({fm[m.face], m.depth, refl ? 4 - m.amt : m.amt});
+            const int e[3] = {effOn(s2, 2), effOn(s2, 3), effOn(s2, 4)};
+            int q[3];
+            for (int i = 0; i < 3; i++) { if (e[i] < 0 || nineIdx[e[i]] < 0) { fprintf(stderr, "symmetry image outside the 9-move set\n"); return 1; } q[i] = nineIdx[e[i]]; }
+            const int pr[6][3] = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+            for (auto &pp : pr) cov[tix(q[pp[0]], q[pp[1]], q[pp[2]])] = 1;
+          }
+        }
+    fclose(o);
+    long cv = 0;
+    for (auto x : cov) cv += x;
+    printf("wrote %s: %ld lines covering %ld of %zu ordered triples of 9-move 3-cycles, longest %d; lengths:", toutFn.c_str(), classes, cv, cov.size(), longest);
+    for (auto &[l, n] : lh) printf(" %d:%ld", l, n);
+    printf("\n");
   }
   printf("(%.0fs)\n", now() - t0);
   return 0;

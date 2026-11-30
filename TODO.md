@@ -30,6 +30,32 @@ fills; the fill DFS below each chunk starts from canonical state 0).  To do:
 Status and background are in `progress.md`; the pipeline is described in
 `full/README.md`.
 
+## W. Wing orbit worst case (paused 2026-11-29; status in `status.md`)
+Certified W 107 per orbit (5 + 102). The goal is to push the 3-cycle part down: 84 if
+possible (proved lower bound, all 12 edges flipped), else anything between 84 and 102.
+1. **95/96 by two-step pairs** (most concrete):
+   - Rerun relneed_s THR 8 at need 11 and need 10 to completion (--first --split K/4;
+     stopped after ~9 h unfinished, none found).
+   - Then enumerate states where every lowering step costs ≥ 8 at need ≤ 9.
+   - Check each one: 8 + (≤ 8) or 9 + (≤ 7) over two steps.
+   - If all pass: 95 + 5 = 100 per orbit. Then certify: lines, checker, certsolve.
+2. **84 proof**:
+   - States with a lowering sequence of k partner steps cost ≤ 7·need + 2k (frame-free).
+     This covers need ≤ 9 always, need 10-11 in all samples, and 97.5% of need 12.
+   - Prove need 10-11 completely (k ≤ 7 / k ≤ 3) by an exhaustive or class-based search.
+   - Need 12 without an all-three-edge sequence needs the geometry. Try a smaller
+     characterisation of those states (near the all-flipped neighbourhood?).
+   - Deterministic strategy: greedy, then capped branch and bound when greedy > 84.
+     Greedy breakers are kept in `/var/tmp/orbitsolve/hard/` to design a rule from.
+3. **Finish THR 9 need 9** (t9_9_*, 10 parts). With it, per-level maxima at need 9 improve.
+4. **Certify triples** (worst 25 -> W 105 + 12 once) if 1 stalls.
+5. **Not preserving centres**:
+   - One orbit stops at pairing (BFS 6.3e11).
+   - The others are solved exactly by two phases through a subgroup H (~1e12). Measure the
+     candidate sizes first: outer turns + half-turn slices, and others.
+   - Counting lower bound is ~17 per orbit.
+6. Commit devtools relexact/relneed/relclasses/relpair + journal + status.md locally (user pushes).
+
 ## Done this round
 
 - 2026-09-27: pair-beam anatomy and experiments (progress §7j).
