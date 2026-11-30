@@ -16,7 +16,7 @@ scrambled.  Same-coloured centre pieces are interchangeable.
 | P with boundary passes | **69** = UD 31 + AX 38 | checked (dry run): UD 31 gpubound PASS (2.21e14 colourings, 0 not solved, 11-13 01:01), AX 38 gpuaxbcheck PASS (1.47e14 positions, 0 not solved, 11-08 23:52); evidence ~/orbitsolve-certsafe/obl23pair-P69-evidence-2026-11-13 (UD 31) and -P71-evidence-2026-11-08 (AX 38); boundary certificates at home |
 | D, diagonal | 44 = 10 + 16 + 18 | certified (cert/diag/centres-first) |
 | M, mid (odd n) | 39 = 18 + 21 | certified (cert/mid/centres-first) |
-| W, wing orbit keeping centres | **107** + 10 once (+ final 3x3x3 20) | certified 11-28: relative 3-cycles + pair lines when every orbit needs a 9-move 3-cycle (repo certificate/wing/relcycles.txt + relpairs.txt, wing3check --relative, wingpaircheck; certsolve default); polynomials use it.  Earlier: 113 + 4 (relative 3-cycles), 149 + 4 (pure 3-cycles, corners kept; certsolve --purewings), 162 = 32 + 32 + 40 + 58 (staged, cert/wing/centres-kept) |
+| W, wing orbit keeping centres | **104** + 8 once (+ final 3x3x3 20) | 11-30: the 107 method (relative 3-cycles, pair lines when every orbit needs a 9; repo certificate/wing/relcycles.txt + relpairs.txt, wing3check --relative, wingpaircheck) with need-dependent step costs proved by exhaustive relneed searches (a lowering 3-cycle of <= 7 at need 12, <= 8 at need 9-11): 5 + 7 + 3 x 8 + 8 x 8.5; polynomials use it.  Earlier: 107 + 10 (11-28), 113 + 4 (relative 3-cycles), 149 + 4 (pure 3-cycles, corners kept; certsolve --purewings), 162 = 32 + 32 + 40 + 58 (staged, cert/wing/centres-kept) |
 | corners (even n) / corners + midges (odd n) | 11 / 20 | proved (full BFS / God's number) |
 
 With k = (n-2)/2 (even) or (n-3)/2 (odd): k(k-1)/2 oblique pairs, k diagonal orbits, k mid orbits (odd n),
@@ -26,23 +26,23 @@ k wing orbits.
 
 | P | status | whole cube, even n | whole cube, odd n | centres only, even n | centres only, odd n | n = 6, 7, 8 (whole) |
 |---|---|---|---|---|---|---|
-| 80 | certified (previous) | (80 n^2 + 124 n - 328) / 8 | (80 n^2 + 120 n - 840) / 8 | (80 n^2 - 304 n + 288) / 8 | (80 n^2 - 308 n + 204) / 8 | 412, 490, 723 |
-| **79** | **certified** | (79 n^2 + 130 n - 336) / 8 | (79 n^2 + 128 n - 855) / 8 | (79 n^2 - 298 n + 280) / 8 | (79 n^2 - 300 n + 189) / 8 | 411, 489, 720 |
-| 77 | checked (UD 35 + AX 42) | (77 n^2 + 142 n - 352) / 8 | (77 n^2 + 144 n - 885) / 8 | (77 n^2 - 286 n + 264) / 8 | (77 n^2 - 284 n + 159) / 8 | 409, 487, 714 |
-| 76 | checked (34 + 42) | (76 n^2 + 148 n - 360) / 8 | (76 n^2 + 152 n - 900) / 8 | (76 n^2 - 280 n + 256) / 8 | (76 n^2 - 276 n + 144) / 8 | 408, 486, 711 |
-| 75 | checked (34 + 41) | (75 n^2 + 154 n - 368) / 8 | (75 n^2 + 160 n - 915) / 8 | (75 n^2 - 274 n + 248) / 8 | (75 n^2 - 268 n + 129) / 8 | 407, 485, 708 |
-| 74 | checked (34 + 40) | (74 n^2 + 160 n - 376) / 8 | (74 n^2 + 168 n - 930) / 8 | (74 n^2 - 268 n + 240) / 8 | (74 n^2 - 260 n + 114) / 8 | 406, 484, 705 |
-| 73 | checked (33 + 40) | (73 n^2 + 166 n - 384) / 8 | (73 n^2 + 176 n - 945) / 8 | (73 n^2 - 262 n + 232) / 8 | (73 n^2 - 252 n + 99) / 8 | 405, 483, 702 |
-| 72 | checked (33 + 39) | (72 n^2 + 172 n - 392) / 8 | (72 n^2 + 184 n - 960) / 8 | (72 n^2 - 256 n + 224) / 8 | (72 n^2 - 244 n + 84) / 8 | 404, 482, 699 |
-| 71 | checked (33 + 38), dry run | (71 n^2 + 178 n - 400) / 8 | (71 n^2 + 192 n - 975) / 8 | (71 n^2 - 250 n + 216) / 8 | (71 n^2 - 236 n + 69) / 8 | 403, 481, 696 |
-| 70 | checked (32 + 38), dry run | (70 n^2 + 184 n - 408) / 8 | (70 n^2 + 200 n - 990) / 8 | (70 n^2 - 244 n + 208) / 8 | (70 n^2 - 228 n + 54) / 8 | 402, 480, 693 |
-| **69** | **checked (31 + 38)**, dry run; certificate at home | (69 n^2 + 190 n - 416) / 8 | (69 n^2 + 208 n - 1005) / 8 | (69 n^2 - 238 n + 200) / 8 | (69 n^2 - 220 n + 39) / 8 | 401, 479, 690 |
+| 80 | certified (previous) | (80 n^2 + 112 n - 320) / 8 | (80 n^2 + 108 n - 820) / 8 | (80 n^2 - 304 n + 288) / 8 | (80 n^2 - 308 n + 204) / 8 | 404, 482, 712 |
+| **79** | **certified** | (79 n^2 + 118 n - 328) / 8 | (79 n^2 + 116 n - 835) / 8 | (79 n^2 - 298 n + 280) / 8 | (79 n^2 - 300 n + 189) / 8 | 403, 481, 709 |
+| 77 | checked (UD 35 + AX 42) | (77 n^2 + 130 n - 344) / 8 | (77 n^2 + 132 n - 865) / 8 | (77 n^2 - 286 n + 264) / 8 | (77 n^2 - 284 n + 159) / 8 | 401, 479, 703 |
+| 76 | checked (34 + 42) | (76 n^2 + 136 n - 352) / 8 | (76 n^2 + 140 n - 880) / 8 | (76 n^2 - 280 n + 256) / 8 | (76 n^2 - 276 n + 144) / 8 | 400, 478, 700 |
+| 75 | checked (34 + 41) | (75 n^2 + 142 n - 360) / 8 | (75 n^2 + 148 n - 895) / 8 | (75 n^2 - 274 n + 248) / 8 | (75 n^2 - 268 n + 129) / 8 | 399, 477, 697 |
+| 74 | checked (34 + 40) | (74 n^2 + 148 n - 368) / 8 | (74 n^2 + 156 n - 910) / 8 | (74 n^2 - 268 n + 240) / 8 | (74 n^2 - 260 n + 114) / 8 | 398, 476, 694 |
+| 73 | checked (33 + 40) | (73 n^2 + 154 n - 376) / 8 | (73 n^2 + 164 n - 925) / 8 | (73 n^2 - 262 n + 232) / 8 | (73 n^2 - 252 n + 99) / 8 | 397, 475, 691 |
+| 72 | checked (33 + 39) | (72 n^2 + 160 n - 384) / 8 | (72 n^2 + 172 n - 940) / 8 | (72 n^2 - 256 n + 224) / 8 | (72 n^2 - 244 n + 84) / 8 | 396, 474, 688 |
+| 71 | checked (33 + 38), dry run | (71 n^2 + 166 n - 392) / 8 | (71 n^2 + 180 n - 955) / 8 | (71 n^2 - 250 n + 216) / 8 | (71 n^2 - 236 n + 69) / 8 | 395, 473, 685 |
+| 70 | checked (32 + 38), dry run | (70 n^2 + 172 n - 400) / 8 | (70 n^2 + 188 n - 970) / 8 | (70 n^2 - 244 n + 208) / 8 | (70 n^2 - 228 n + 54) / 8 | 394, 472, 682 |
+| **69** | **checked (31 + 38)**, dry run; proof run on the 11-30 tables started 11-30 | (69 n^2 + 178 n - 408) / 8 | (69 n^2 + 196 n - 985) / 8 | (69 n^2 - 238 n + 200) / 8 | (69 n^2 - 220 n + 39) / 8 | 393, 471, 679 |
 
 P = (1ud + 2ud) + (3ax + 4op): 35 + 45 plain = 80 (34 + 45 = 79 on the working tables); with boundary passes UD 34..31 and AX 42..38 (scoreboard.md), 31 + 38 = 69.
-Whole cube: P (n-2)(n-4)/8 + (n-2)/2 (D + W) + 20 + 10 (even), P (n-3)(n-5)/8 + (n-3)/2 (D + M + W) + 20 + 10 (odd), W = 107 (relative 3-cycles + pair lines; + 6 once more, final 3x3x3 20);
+Whole cube: P (n-2)(n-4)/8 + (n-2)/2 (D + W) + 20 + 8 (even), P (n-3)(n-5)/8 + (n-3)/2 (D + M + W) + 20 + 8 (odd), W = 104 (relative 3-cycles + pair lines; + 8 once: parity 4 + the last orbit's 9-move steps 4; final 3x3x3 20);
 centres only: drop W, the 4 and the 20.
 
-## Published bounds for comparison (2026-11-06; ours with W 107, 11-30)
+## Published bounds for comparison (2026-11-06; ours with W 104, 11-30)
 
 Our metric is the single-slice turn metric (SSTM: any one layer, quarter or half turn, counts 1). OBTM (outer block
 turn metric) counts a turn of an outer block of k layers as 1, so k SSTM moves can be 1 OBTM move. An OBTM bound B for
@@ -50,17 +50,17 @@ the 5x5x5 (blocks of at most 2 layers) gives SSTM <= 2B.
 
 | n | best published upper bound | in SSTM | ours, P 79 (certified) | ours, P 69 (GPU boundary pass) |
 |---|---|---|---|---|
-| 4 | 53 SSTM, 55 OBTM, 53 BTM (Shuang Chen, March 2015) [1][2] | 53 | 181 | 181 |
-| 5 | 130 OBTM (xyzzy, Speedsolving forum, 2018-05-20; community computation, not independently checked) [3] | <= 260 (from 130 OBTM) | 220 | 220 |
-| 6 | none found (lower bound 72 SSTM [4]) | - | 411 | 401 |
-| 7 | none found (lower bound 95 SSTM [4]) | - | 489 | 479 |
-| 8 | none found | - | 720 | 690 |
-| 9 | none found | - | 837 | 807 |
-| 10 | none found | - | 1108 | 1048 |
+| 4 | 53 SSTM, 55 OBTM, 53 BTM (Shuang Chen, March 2015) [1][2] | 53 | 176 | 176 |
+| 5 | 130 OBTM (xyzzy, Speedsolving forum, 2018-05-20; community computation, not independently checked) [3] | <= 260 (from 130 OBTM) | 215 | 215 |
+| 6 | none found (lower bound 72 SSTM [4]) | - | 403 | 393 |
+| 7 | none found (lower bound 95 SSTM [4]) | - | 481 | 471 |
+| 8 | none found | - | 709 | 679 |
+| 9 | none found | - | 826 | 796 |
+| 10 | none found | - | 1094 | 1034 |
 | N | Theta(N^2 / log N) (Demaine et al. 2011; constants not given) [5] | - | ~P N^2 / 8 | ~8.6 N^2 |
 
 - For 4x4x4 the published reduction methods (phase searches over whole-cube subgroups) are far better than ours,
-  which solves one orbit at a time; for 5x5x5 ours (220) is now below the 260 SSTM the 130 OBTM bound gives
+  which solves one orbit at a time; for 5x5x5 ours (215) is now below the 260 SSTM the 130 OBTM bound gives
   (xyzzy's SSTM length may be lower; not published). From 6x6x6 on, we found no published explicit upper bound in any
   metric, only lower bounds [4] and the asymptotic order [5].
 - 4x4x4 history [2]: Norskog 79 slice turns (2006), 68 then 67 block turns (2007); Chen 57 OBTM (2013); Rokicki 57
@@ -112,10 +112,10 @@ and corners may be scrambled until their own stages.  With k = (n-2)/2 (even) or
 | diagonal (X-centre) orbit, D | k | D 10, U 16 (D kept), LFRB 18 (U, D kept) | **44** | none | certified |
 | corners (even n) | 1 | one stage, face turns only | **11** | none | exact (full BFS) |
 | corners + midges (odd n) | 1 | one 3x3x3 solve (always a legal 3x3x3 position: earlier stages turn only faces and non-middle slices, apart from mid algorithms that restore the middle centre) | **20** | none | God's number |
-| wing orbit, W | k | relative to the corner/edge frame: one parity fix for all orbits, then 3-cycles (pair lines when every one needs 9 moves); corners + edges last as one 3x3x3 (20) | **107** + 10 once | none | certified 11-28 (repo certificate/wing/relcycles.txt + relpairs.txt); earlier 113 + 4, 149 + 4 (pure 3-cycles), 162 (staged: 32 + 32 + 40 + 58) |
+| wing orbit, W | k | relative to the corner/edge frame: one parity fix for all orbits, then 3-cycles (pair lines when every one needs 9 moves); corners + edges last as one 3x3x3 (20) | **104** + 8 once | none | 11-30: certified lines (repo certificate/wing/relcycles.txt + relpairs.txt) + relneed step costs (<= 7 at need 12, <= 8 at need 9-11); earlier 107 + 10, 113 + 4, 149 + 4 (pure 3-cycles), 162 (staged: 32 + 32 + 40 + 58) |
 
-Even n: P k(k-1)/2 + (D + W) k + 20 + 10 with k = (n-2)/2, which is the polynomial above; odd n: P k(k-1)/2 +
-(D + M + W) k + 20 + 10 with k = (n-3)/2 (W = 107; the + 10 is the wing parity fix 4 + the last wing orbit alone 6, the 20 the final 3x3x3).  Centres only: P k(k-1)/2 + D k (+ M k on odd n).
+Even n: P k(k-1)/2 + (D + W) k + 20 + 8 with k = (n-2)/2, which is the polynomial above; odd n: P k(k-1)/2 +
+(D + M + W) k + 20 + 8 with k = (n-3)/2 (W = 104; the + 8 is the wing parity fix 4 + the last wing orbit alone 4, the 20 the final 3x3x3).  Centres only: P k(k-1)/2 + D k (+ M k on odd n).
 
 ## Status (2026-11-24)
 
@@ -211,7 +211,7 @@ Each directory holds MANIFEST and stages/ (plus boundaries/ where approved); che
 | UD 34 evidence (1ud/2ud boundary blocks, boundcheck PASS) | ~/orbitsolve-certsafe/obl23pair-UD34-evidence-2026-11-04 |
 | 3ax/4op working certificate | ~/orbitsolve-certsafe/obl23pair-axis-2026-10-29 (3ax c45, 4op c32) |
 | P 80 with the rings (superseded) | ~/orbitsolve-certsafe/obl23pair-relaxed-P80-2026-10-27 |
-| D 44, M 39, W 107 + 10 (relative + pair lines) / 113 + 4 / 149 + 4 (pure 3-cycles) / 162 (staged) | cert/diag/centres-first, cert/mid/centres-first; repo certificate/wing/relpairs.txt + relcycles.txt, cycles.txt (= cert/wing3/cycles.txt); cert/wing/centres-kept |
+| D 44, M 39, W 104 + 8 (107 method + relneed step costs; relneed logs /var/tmp/orbitsolve/relneed) / 107 + 10 / 113 + 4 / 149 + 4 (pure 3-cycles) / 162 (staged) | cert/diag/centres-first, cert/mid/centres-first; repo certificate/wing/relpairs.txt + relcycles.txt, cycles.txt (= cert/wing3/cycles.txt); cert/wing/centres-kept |
 
 ## Open
 
