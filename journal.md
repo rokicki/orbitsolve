@@ -3658,3 +3658,64 @@ still uncommitted.
 11-30 **W 104 + 8 once** adopted in upperbound5.md (user: account for 104; every wing move saved is half a move in the n coefficient).  Argument: the 107 method (relcycles <= 9, relpairs <= 17 for two orbits stuck at 9, step rule plays the cheapest per-need line) with the proved step costs c(12) <= 7, c(9..11) <= 8 (relneed THR 8/9 exhaustive; 9-move-only steps only at need <= 8): per orbit 5 + 7 + 3 x 8 + 8 x 8.5 = 104, once 4 + 8 x 0.5 = 8.  Polynomials (whole cube) now P 79: (79 n^2 + 118 n - 328)/8 even, (79 n^2 + 116 n - 835)/8 odd; P 69: (69 n^2 + 178 n - 408)/8, (69 n^2 + 196 n - 985)/8; n = 4..10 at P 79/69: 176, 215, 403/393, 481/471, 709/679, 826/796, 1094/1034.  Checks of relneed: rebuilt from devtools/relneed.cpp (now committed with relexact.cpp, relclasses.cpp): need 12 THR 9 none again (4 s); positive controls --first THR 9 need 6 FOUND (24 s), need 7 FOUND (77 s), need 8 running.  onion README (brobagain) "102 an orbit + 6 once" = the 107 method without the 5 parity (onion fixes parity by one slice turn up front).
 11-30 10:20 Wing route to 95/96 ("stage 3"; user: skip triples): armory (idle) runs relneed (built there from devtools/relneed.cpp; same need-12 THR 9 none, 2 s) --thr 8 --first on need 11 and need 10, 4 split parts each (pids 2895-2902), logs armory /var/tmp/orbitsolve/relneed/t8_1[01]_*.log.  "none" at both means every state of need 10-11 has a lowering 3-cycle <= 7; then two consecutive steps cost <= 16 everywhere above need 9 (route to 95).  The 11-29 laptop runs of the same had reached ~6.5e9 (need 11) / 3.9e9 (need 10) nodes per part in 9 h without a hit.
 11-30 relneed positive control need 8 (THR 9 --first, rebuilt source): FOUND in 53 min: (2 3)(4 8)(5 6 11)(7 16 17)(9 10 15)(12 13 19)(14 20 21)(18 22 23), every lowering 3-cycle 9.  So the need-9 "none" is sharp: stuck-at-9 states exist at need 6, 7, 8 and not at 9-12.  UD 31 pass a at 2.93M of 7.87M classes after 53 min (878 not covered).
+
+### 2026-11-30: bndlb12 / bndlb34 (user's plan): lower bound by existence for certsolve's boundary search
+devtools/bndlb.cpp (#includes repo/solver/certsolve.cpp, main renamed; -DPHASE=12|34), binaries
+/var/tmp/orbitsolve/bin/bndlb12, bndlb34.  Takes choose() unchanged (table line, stage-symmetric copies,
+action + line, two actions + line; prop 10 slack 6 deep 6 deepprop 8; pools pair3 p8s10 p9 eg8 c12x).
+L starts at the first stage's worst (1ud 17 / 3ax 23).  Random state at the first stage's start; search
+with budget L; on success next state; on failure the search ran without early exit, so its total is the
+least it can reach and L becomes that total (same as bumping by 1 until it succeeds).  So L = a total
+this search cannot beat on an explicit state: no boundary pass with this search goes below L.
+Tables: repo certificate (1ud 17, 2ud 18, 3ax 23, 4op 22).  Actions: UD 9,451,782, AX 384,238.
+Running one core each: /var/tmp/orbitsolve/bndlb/lb12.log, lb34.log (seed 1).  First full searches are slow
+(minutes+ per state while L is low).
+bndlb34 (seed 1): L 23 -> 29 (state 0), 32 (state 1), 34 (state 11, 3ax 19 + 4op 9), ~1.8 h; bndlb12 first state still searching after ~2 h.
+bndlb34: L 35 at state 32 (3ax 18 + 4op 17, nothing shorter found; 2.9 h).
+11-30 23:43 UD 31 (P 69 run) pass a (--stage-acts 4): classes: 7671866 covered, 196002 not (0 duplicate lines skipped); 48910.62 s, peak 3.5 GB (gpubnd-ud31n.sh)
+2026-12-01: bndlb runs stopped by the user (not useful). Final: bndlb34 L 35 after ~4,000+ states (last raise state 32); bndlb12 never finished its first state (~7 h).
+2026-12-01 (user): what we want instead is a predictor of how hard to work to cut a move off a pair's
+phase 1+2 (or 3+4) solution, given the current best total T and the phase-1 length k being tried, to
+decide which orbits deserve more time when searching past 69.  Model: a phase-1 solution of length k
+improves T only if d2(end) <= g = T-1-k; per candidate the chance is about F2(g), the share of phase-2
+states within g (from the table histograms): 2ud <=10 0.44%, 11 1.2%, 12 2.9%, 13 7.7%, 14 17%, 15 32%,
+16 55%, 17 90%; 4op <=12 0.44%, 13 1.2%, 14 3.2%, 15 6.9%, 16 13%, 17 24%, 18 44%, 19 71%, 20 92%.
+Each extra phase-1 move multiplies the candidates (work) by the branching factor and divides F2 by ~2-3
+(more in the tail).  Rule: spend time on the pair with the largest F2(g).  Needs calibration on real
+solver runs (endpoints are not uniform; table distances are certificate upper bounds).
+2026-12-01 (user): pairs are not independent: a pair's line scrambles the unsolved pairs (UD: keeps others'
+U/D faces only; AX: keeps solved pairs only), so no per-pair search ahead of time.  Reframed: solve in
+order; when a pair's turn comes its state is fixed and the later pairs are effectively random, so the
+model becomes a per-pair stopping rule: keep searching while F2(g) (per unit work) beats the expected
+yield of a typical later pair, i.e. stop at a cutoff g* (one parameter per half, tuned by total time).
+
+### 2026-12-01: oblexp, stopping rules on one 20x20x20 cube (user's plan)
+devtools/oblexp.cpp (#includes repo certsolve.cpp; binary /var/tmp/orbitsolve/bin/oblexp): only the 36 oblique
+pairs of one random N=20 cube (seed 1), certsolve's order (all pairs' UD half, then all pairs' AX half; a
+pair's lines scramble the unsolved pairs).  Per pair and half an anytime search: P = prefix of stage moves +
+table line, phase-1 length k = |prefix| + d1, iterative deepening on k; T = |P| + d2(end); stop once
+g = T-1-k < G* (G* may depend on pairs remaining: --gud/--gax R:G,...), node cap per pair.  Second stage:
+table line.  Every pair's goals and the final solved state are checked.  Reported as average moves per pair.
+  table only: 64.47 per pair (UD 29.42 + AX 35.06).
+  both halves: G* 14/17: 62.47, 0.03 s;  13/16: 61.97;  12/15: 60.94, 1.3 s;  11/14: 60.25, 16 s;  10/13: 59.42, 13 s (cap 1e8).
+  Running: UD sweep (G* 14..6, AX table) and AX sweep (G* 17..9, UD table), cap 1e10: /var/tmp/orbitsolve/oblexp/sweep_{ud,ax}.txt.
+  sweeps (one half searched, other half table lines; per pair): UD G* 14 27.83, 13 27.58, 12 27.06, 11 26.39 (1.6 s), 10 25.89 (4.4 s), 9 25.67 (656 s).
+  AX G* 17 34.78, 16 34.42, 15 34.42, 14 34.11 (9.8 s), 13 34.17 (138 s), 12 34.17 (1840 s, same lines as 13): AX saturates ~34; AX sweep stopped at 12.
+  One-position noise: the table-only half varies 35.4-36.0 between runs (different trajectories), so < ~0.5/pair differences are noise.
+  oblexp bug fixed: simplify() could merge the search prefix into the table line (one move shorter than counted), tripping the
+  played-vs-expected check (2 of 18 runs aborted, no wrong result).  T now = |simplified P| + d2.  Binary oblexp2.
+  Remaining-pairs rules, seeds 1/2/3 (per pair; mean; mean time):
+    flat 11/15: 60.25 60.61 60.11 -> 60.32 (2.5 s);  flat 10/14: 59.83 59.97 60.00 -> 59.94 (9.0 s)
+    last 5 deeper (9/13): 60.28 60.17 60.50 -> 60.32 (6.2 s);  last 10 deeper (10/14): 60.19 60.39 59.83 -> 60.14 (1.8 s)
+    all but last 5 deeper (10/14, last 5 11/15): 59.92 60.50 59.61 -> 60.01 (5.0 s);  first 10 lighter (12/16): 60.58 59.94 60.53 -> 60.35 (7.8 s)
+  No remaining-pairs rule beats a flat cutoff beyond noise (+-0.3); the result follows total search effort.
+  UD sweep G* 8: 25.33 (1658 s); G* 7 running.
+
+2026-12-01 09:40: **relneed THR 8 need 11: none** (armory, 4 split parts t8_11_0..3, each "target need 11: none",
+  25.2e9 / 25.2e9 / 25.4e9 / 25.2e9 nodes, 63,741-65,872 s, finished ~04:17): every need-11 state has a lowering
+  3-cycle of cost <= 7.  Per orbit now 7 (need 12) + 7 (need 11) + 2 x 8 (need 10, 9) + 8 x 8.5 = 98, so W 103 + 8 once
+  (upperbound5 still at 104 until need 10 finishes).  Need 10 (t8_10_*) still running: ~17.0e9 nodes and ~112k split
+  roots per part after ~23.5 h; total unknown.
+2026-12-01 09:40: UD 31 (P 69 run) pass a done 11-30 23:43: 7,671,866 covered, 196,002 not (2.5%; 11-11 run on older
+  tables: 129,906 not), 48,911 s, peak 3.5 GB, n31a.txt.zst 15.9 GB.  Pass b (--stage-acts 5) since 23:43: 118,272 of
+  196,002 after 9.9 h, 39,223 not covered (33%), ~3.3 classes/s, RSS 9.5 GB; 3 left-buffer growths (to 47M); ETA ~16:30.

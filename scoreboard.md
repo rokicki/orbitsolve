@@ -87,3 +87,4 @@ certificates until home).  Details: journal.md; methods: methods.md ("Boundary p
 - 11-12 09:41 UD 31 (uduse2) pass k (--stage-acts 4 --prop 10 + pools): classes: 50 covered, 0 not (0 duplicate lines skipped); used actions: 16381 of 9599869 (/var/tmp/orbitsolve/gpubnd/u31k.acts); 41.36 s
 - 11-12 09:41 UD 31 (uduse2) covered; merge and check
 - 11-13 01:01 **UD 31 PASS** (gpubound --keep ud --reorder 6 --reorder-iters 3 --k1 8; uduse2.sh blocks): blocks: 0 bad 220726760863456 colourings tried, 0 not solved; frame errors 0; A states with dA > 13: 63649344, 0 without a block; CPU sample: 1592 blocks, 0 differ from the GPU  (u31chk2.sh)
+- 11-30 23:43 UD 31 (P 69 run) pass a (--stage-acts 4): classes: 7671866 covered, 196002 not (0 duplicate lines skipped); 48910.62 s, peak 3.5 GB
