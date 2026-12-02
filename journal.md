@@ -3853,3 +3853,11 @@ table line.  Every pair's goals and the final solved state are checked.  Reporte
   Expanded 3ax/4op vs the full form: every line differs (other representatives), same count per length in 3ax, 4op lengths 15-19
   shuffled slightly (e.g. l15 54,621 -> 55,419, l19 406,382 -> 404,974).  UD 31 pass j: 5,227 of 5,232 covered (6,589 s),
   k: last 5 (27 s); merged n31m.txt.zst 15.9 GB; check 21,011 s.
+12-02 13:47: AX 38 (P 69 run) stopped at 1,841,408 of 7,263,077 broad-pass classes (5.4 h, 207,993 not covered) to try a combined
+  run (AX 37 broad pass, then AX 38 passes on its >= 17-move left classes, then AX 37 passes; a 37 block is valid at 38;
+  devtools/gpu/mergeN2.py --minlen K merges such chains).  Sample test first (gpuaxbx --sample 10000, --prop 8 --deep 2, 16 threads,
+  /var/tmp/orbitsolve/ax37n/test): X = 37: 876 classes, 353 not covered (40%; positions left 1-9: 93, 10-99: 78, 100-999: 81,
+  1000+: 101; left by line length 16:10 17:31 18:98 19:119 20:76 21:15 22:4), GPU check 58 s; X = 38: 727 classes, 83 not
+  (11.4%), GPU check 6 s.  AX 37 broad pass ~8x the GPU check per class (~5 days) and 3.5M classes to pass b: combined run
+  dropped; AX 38 restarted from scratch 13:51 (gpubnd-ax38n.sh; the stopped pass's .err/.left in ax38n/stopped1202).
+  68 needs shorter long 3ax lines (18-20 moves hold 83% of the AX 37 leftovers) before an AX 37 run.
