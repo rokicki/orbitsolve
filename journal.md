@@ -3719,3 +3719,137 @@ table line.  Every pair's goals and the final solved state are checked.  Reporte
 2026-12-01 09:40: UD 31 (P 69 run) pass a done 11-30 23:43: 7,671,866 covered, 196,002 not (2.5%; 11-11 run on older
   tables: 129,906 not), 48,911 s, peak 3.5 GB, n31a.txt.zst 15.9 GB.  Pass b (--stage-acts 5) since 23:43: 118,272 of
   196,002 after 9.9 h, 39,223 not covered (33%), ~3.3 classes/s, RSS 9.5 GB; 3 left-buffer growths (to 47M); ETA ~16:30.
+
+### 2026-12-01 oblexp UD sweep finished (seed 1, AX table only)
+- UD G* 7: UD 25.111 per pair, 7678 s, 6.66e10 nodes. UD G* 6: UD 24.806, 9604 s, 8.06e10 nodes.
+  Whole UD curve (G* 14..6): 27.83 27.58 27.06 26.39 25.89 25.67 25.33 25.11 24.81 (table 29.4).
+- Note on the freedom question (user, 12-01): certsolve and oblexp both load the small certificate and
+  rebuild the full table in memory; `--expand` writes exactly lineOf() of that table, so the concise and
+  extended forms give the same lines. Every table line is (stage moves)* + one kept line (sym image).
+  oblexp enumerates all stage-move prefixes, so it uses all of that; certsolve choose() uses less
+  (line, sym copies, action + line, two actions + line). Unused: other lines of the same class (the
+  certificate keeps one per class), and any line whose middle leaves the stage-move set. Stage moves are
+  only 30 of 54 for UD and 18 of 54 for AX, which likely explains why AX search stalls at ~34.
+
+### 2026-12-01 oblexp3: extra search steps (user: "try this, keep the earlier version")
+- devtools/oblacts.cpp: every sequence of at most 2H moves (all 54 moves, depths 1-3) keeping the other
+  obliques (ax: faces, plus the pair's own U/D groups; ud: U/ring/D sets), deduplicated by pair effect.
+  Complete by meet in the middle: X = Y W^-1 with Y, W in one bucket of the others' colouring.
+  Counts (distinct pair maps, cumulative by max length 2/4/6): ax 153 / 2,004 / 46,709;
+  ud 579 / 159,081 / 44,302,593 (H 3 ud took 147 s). Files: /var/tmp/orbitsolve/oblacts/{ax,ud}{1,2,3}.txt.
+  Length-1 entries are exactly the stage moves (18 ax, 30 ud): sanity check.
+- devtools/oblexp3.cpp = oblexp.cpp + --actsax/--actsud FILE L: sequences of 2..L moves as extra DFS
+  steps (cost = length). Pruning still uses the stage table value of each child, so anytime, not
+  complete. oblexp.cpp / bin/oblexp2 unchanged (the fallback). Geometry init factored into
+  devtools/oblgeom.inc (used by the new programs only).
+- Regression: oblexp3 without --acts = oblexp2 exactly (63.528, 7.15e7 nodes, seed 1 gax 14).
+- First result, seed 1, UD table, gax 14: AX 34.111 -> **32.611** per pair with ax steps <= 4 (26 s,
+  3.1e8 nodes). Old search stalled at ~34.1 even at G* 12 (30 min).
+- Sweep running: /var/tmp/orbitsolve/oblexp3/sweep.sh -> sweep.txt (progress in sweep.log).
+- Sweep (seed 1, UD table, AX per pair): L4 G*14 32.778 (12.9 s, ax3.txt; ax2.txt order gave 32.611);
+  L6 G*14 32.750 (645 s); L4 G*13 32.667 (230 s). L6 G*13/12 stopped (too slow); rest in sweep2.sh.
+- Equal budget (user: "equal-time sense"): G* 0, per-pair node cap; AX per pair (time):
+  | cap | old (stage moves) | L4 | L6 |
+  | 1e6 | 34.167 (5.5 s) | 32.833 (2.6 s) | 34.306 (3.1 s) |
+  | 1e7 | 34.167 (58.5 s) | 32.306 (28.1 s) | 32.806 (34.3 s) |
+  Old is flat; L4 best at each budget; L6 spends the budget on breadth.
+  | 1e8 | 34.167 (622 s) | 31.861 (294 s) | 32.500 (312 s) |
+  Equal-budget comparison done. Old flat at 34.17 across 1e6..1e8; L4 gains ~0.5 per decade.
+- Sweep: L4 G*12 AX 32.194 (622 s). UD with ud steps <= 2, G* 10: UD 25.889 (341 s) = old G* 10
+  (25.89 in 4.4 s): no gain for UD from 2-move steps.
+- UD with ud steps <= 3, G* 10: UD 26.028 (995 s): no gain either. UD L4 skipped; sweep2 stopped.
+  sweep3.sh: seeds 1-3, gud 10 gax 14, old vs ax steps <= 4.
+- sweep3 (gud 10 gax 14), per pair old -> new (ax steps <= 4):
+  seed 1 59.833 (12 s) -> 58.472 (88 s); seed 2 59.972 (2 s) -> 59.028 (28 s);
+  seed 3 60.000 (14 s) -> 58.667 (40 s). Mean 59.94 -> **58.72** (-1.22; AX 34.07 -> 32.86).
+  Worst AX per pair 39/38/39 -> 36/37/36. Gain far beyond seed noise (+-0.3).
+
+### 2026-12-01 oblgreedy: no search, cheapest pair first, vs N (user: "what happens at larger n?")
+- devtools/oblgreedy.cpp: each step computes every remaining pair's table cost T = |line1| + d2
+  (multi-threaded), solves the cheapest, recomputes all (lines include outer turns). Halves as before
+  (all UD, then all AX). No cap on T. --order fixed = (a,b) order baseline.
+- Check: N 20 fixed = 64.472 (= oblexp table only). N 20 greedy **59.889** (UD 26.67 + AX 33.22), 0.0 s:
+  as good as the best search runs, with no search. N 40 greedy **57.439** (25.76 + 31.68).
+- Cost rises as the pool shrinks: N 40 AX by tenth 28.9 -> 35.3, UD 23.3 -> 29.1.
+- Sweep N 20..100 (seeds 1-3), 150, 200, 300, 400: /var/tmp/orbitsolve/oblgreedy/sweep.txt.
+- Sweep results (greedy, no search), per pair (UD + AX), mean over seeds where 3:
+  | N | pairs | per pair | UD | AX |
+  | 20 | 36 | 59.85 (59.89 58.86 60.81) | 26.87 | 32.98 |
+  | 30 | 91 | 58.69 (58.45 59.02 58.58) | 26.21 | 32.48 |
+  | 40 | 171 | 57.54 | 25.68 | 31.86 |
+  | 60 | 406 | 56.16 | 24.88 | 31.28 |
+  | 80 | 741 | 55.33 | 24.52 | 30.80 |
+  | 100 | 1176 | 54.71 | 24.23 | 30.48 |
+  | 150 | 2701 | 53.55 | 23.64 | 29.92 |
+  | 200 | 4851 | 52.80 | 23.27 | 29.53 |
+  | 300 | 11026 | 51.82 | 22.74 | 29.08 |
+  | 400 | 19701 | 51.18 | 22.39 | 28.79 | (184.5 s)
+  Seeds agree within +-0.1 from N 60. About -0.8 per doubling of pairs at the top end, slowly decelerating.
+  N 400 by tenth: UD 20.04 .. 25.68, AX 26.01 .. 32.59; cheapest seen UD 16, AX 20.
+- oblgreedy2 (cache: recompute a pair's cost only if its state changed): identical N 200 result, no
+  speedup: every pair changes every step (outer turns). Cost is O(pairs^2). N 600, 800 queued.
+  | 600 | 44551 | 50.28 | 21.92 | 28.36 | (1068 s)
+  | 800 | 79401 | 49.69 | 21.60 | 28.09 | (3152 s)
+  N 600 -> 800: -0.59 for 0.83 doublings (-0.71 per doubling). N 800 by tenth: UD 19.20 .. 24.80,
+  AX 25.34 .. 31.84; cheapest UD 13, AX 19. Still falling, no floor in sight; rate slowly decreasing.
+- User: "cheap stays cheap until touched by a solve on the same row/column?" Tested (oblgreedy3,
+  --order lazy [--touch 0], --order sample --k K). Seed 1, per pair:
+  | N | full greedy | lazy+touch | lazy only | sample K 100/500/2000 (+touch) |
+  | 40 | 57.44 | 59.65 | 63.91 | |
+  | 100 | 54.74 | 57.74 | 64.01 | |
+  | 200 | 52.80 (10.4 s) | 56.50 | 64.05 | 55.34 / 54.00 / 53.10 (7.5 s); no touch 56.22 / 54.16 / 53.12 |
+  Hypothesis fails: the cheapest stale cost has drifted by 1.1-1.3 when rechecked; lazy only = fixed order
+  (~64). The outer turns in every line rotate every pair's facelets on that face and re-randomise all
+  costs within a few steps. Greedy's gain = the minimum over fresh random costs each step, so a random
+  sample of K fresh costs per step does nearly as well (O(K) per step, so O(K N^2) total).
+  Full greedy is O(pairs^2) = O(N^4) in cube size.
+- sample.sh: N 400/800 with K 2000/10000, N 1200/1600 K 10000 -> /var/tmp/orbitsolve/oblgreedy/sample.txt.
+- Sampled greedy (K + touched), seed 1, per pair (time) vs full greedy:
+  N 400: K 2000 52.267 (40 s), K 10000 51.315 (143 s); full 51.183 (185 s).
+  N 800: K 2000 51.735 (205 s), K 10000 50.499 (863 s); full 49.688 (3152 s).
+  Quality tracks fresh evaluations per step (about -0.8 per doubling), plus a little from N itself.
+- Fixed (deterministic) order runtime (user question). oblgreedy3 fixed mode scanned all P pairs per step
+  (an O(P^2) loop of my own); fixed in oblgreedy4 (same results). Seed 1, 8-thread sample run in parallel:
+  | N | pairs | per pair | time |
+  | 100 | 1176 | 65.226 | 0.1 s |
+  | 200 | 4851 | 65.224 | 0.3 s |
+  | 400 | 19701 | 65.200 | 2.8 s |
+  | 800 | 79401 | 65.191 | 16.3 s |
+  | 1600 | 318801 | 65.201 | 99.4 s |
+  Per pair 85 us (N 100) -> 312 us (N 1600). Model: O(N^2) pairs x (O(1) table lookup + ~65 moves, each
+  slice move O(N) on the xcube) = O(N^3); measured ~N^2.6 over 400..1600.
+
+### 2026-12-01 sub-cubic exact tracking for the fixed order? (user: real solve, not O(N^3) for big cubes)
+- Uniformity: a slice move at depth k acts by the same permutation on every orbit (k, y) (in orbit
+  coordinates indexed by face and rotation), and by a second one on every (y, k). Outer turns act the
+  same on every orbit (frame trick: conjugate slice moves by the cumulative outer turn, O(1) per move).
+  So orbit (x,y)'s state = init * (time-ordered product of the slice-x and slice-y events) * O_now.
+- Pair order matters. Colex order ((1,2),(1,3),(2,3),(1,4),...: by larger index, then smaller): before
+  (x,y)'s turn, every slice-x event precedes every slice-y event. So the state = init * Rx * Ry * O, with
+  Rx, Ry the cumulative per-slice products (the user's "permutation per row and per column"): O(1) per pair.
+- The catch is the two sweeps (all UD, then all AX; a later UD line would break an AX-solved pair). The AX
+  solve of (x,y) needs its state after the UD sweep, and in that sweep the events after (x,y) alternate
+  x, y, x, y (blocks c > y each hold (x,c) and (y,c)). Triple argument: making the whole UD sweep
+  alternation-free for every pair is impossible. For x < y < z in any vertex order, the edge (x,z) must
+  fall inside y's run for pair (x,y) or for pair (y,z), so there are at least C(M,3) exceptions:
+  Theta(M) alternations per pair on average, Theta(N^3) compositions in general.
+- Ways out: (1) one sweep, each pair solved fully (UD then AX) in colex order: O(1) per pair, O(N^2) total,
+  but the UD lines must keep the other obliques on their FACES (not just U/ring/D sets), so new 1ud/2ud
+  tables are needed and cost more moves. (2) Keep the two sweeps but compose per-slice event logs with
+  prefix products: still Theta(N^3), but about 24 bytes of work per alternation (~M^3/3 alternations;
+  N 1600 ~ 1.7e8 compositions ~ seconds) instead of xcube slice updates.
+- Sampled greedy K 10000 (+touch), seed 1: N 1200 (179,101 pairs) 50.164 (22.01 + 28.15), 2197 s;
+  N 1600 (318,801 pairs) 49.976 (21.95 + 28.02), 4233 s. vs N 800 K 10000 50.499: fixed K gains only
+  ~0.3-0.5 from larger N; per-pair quality is set mostly by K.
+12-01 16:59 UD 31 (P 69 run) pass b (--stage-acts 5): classes: 126989 covered, 69013 not (0 duplicate lines skipped); 62148.59 s, peak 5.9 GB (gpubnd-ud31n.sh)
+12-01 19:01 UD 31 (P 69 run) pass h (--stage-acts 4 --prop 10  + pools): classes: 58972 covered, 10041 not (0 duplicate lines skipped); 7360.65 s, peak 5.6 GB (gpubnd-ud31n.sh)
+12-01 22:20 UD 31 (P 69 run) pass i (--stage-acts 5 --prop 10  + pools): classes: 4809 covered, 5232 not (0 duplicate lines skipped); 11922.73 s, peak 6.5 GB (gpubnd-ud31n.sh)
+12-02 00:10 UD 31 (P 69 run) pass j (--stage-acts 4 --prop 10  + pools): classes: 5227 covered, 5 not (0 duplicate lines skipped); 6588.70 s, peak 7.5 GB (gpubnd-ud31n.sh)
+12-02 00:10 UD 31 (P 69 run) pass k (--stage-acts 4 --prop 10  + pools): classes: 5 covered, 0 not (0 duplicate lines skipped); 27.01 s, peak 5.3 GB (gpubnd-ud31n.sh)
+12-02 00:10 UD 31 (P 69 run) covered; merge and check (gpubnd-ud31n.sh)
+12-02 06:09 **UD 31 PASS** (P 69 run, gpubound --keep ud on the obl23pair-axis-2026-11-30 expansion): blocks: 0 bad 131999611195164 colourings tried, 0 not solved; frame errors 0; A states with dA > 13: 62922064, 0 without a block; CPU sample: 1574 blocks, 0 differ from the GPU  (gpubnd-ud31n.sh)
+12-02 08:21: AX 38 (P 69 run) started (gpubnd-ax38n.sh, ax38.sh recipe, gpuaxbx 11-07 + gpuaxbcheck 11-05, pools from repo/pools),
+  on the 11-30 expansion; outputs /var/tmp/orbitsolve/ax38n.  The machine sat idle 06:09-08:21 (no AX driver queued behind UD 31).
+  Expanded 3ax/4op vs the full form: every line differs (other representatives), same count per length in 3ax, 4op lengths 15-19
+  shuffled slightly (e.g. l15 54,621 -> 55,419, l19 406,382 -> 404,974).  UD 31 pass j: 5,227 of 5,232 covered (6,589 s),
+  k: last 5 (27 s); merged n31m.txt.zst 15.9 GB; check 21,011 s.
