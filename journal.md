@@ -3870,3 +3870,8 @@ table line.  Every pair's goals and the final solved state are checked.  Reporte
   Next wing step would be need 9 at THR 8 (positive control at need 8 found a stuck state, so need 9 may fail; ~W 101 if none).
 12-03 23:15: AX 38 (P 69 run) pass a done 12-03 06:49: 6,443,008 covered, 820,069 not (11.3%), 61,067 s, peak 2.5 GB.  Pass b
   since 06:49: 432,640 of 820,069 after 16.3 h, 4,333 not covered (1.0%), ~7.4 classes/s; ETA ~14:00 12-04.
+12-03 23:15: relneed THR 8 need 9 --first started on armory (user: "start need 9 on armory, if it can run in 8GB RAM"; each
+  process ~1.3 MB RSS): 5 split parts (pids 15986-15990), logs armory /var/tmp/orbitsolve/relneed/t8_9_[0-4].log.  relneed now
+  counts the subtree roots first (274,217 at need 9, 0.1 s; ~54,843 per part) and its progress lines give roots passed of the
+  total, elapsed and an ETA (user 12-01: every search prints done/total).  Built on armory with c++ -O3 -I. (no brob.o needed);
+  self-test THR 9 need 12: none (36.5M nodes) as before.  "none" -> need 9 at <= 7 -> W 101.
