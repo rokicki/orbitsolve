@@ -1,4 +1,4 @@
-# Status: wing orbits, worst case (W 104 from 2026-11-30; 95/96 route next)
+# Status: wing orbits, worst case (W 102 from 2026-12-03; 104 11-30)
 
 Details and numbers are in journal.md (entries 11-28 and 11-29). Open work is in TODO.md, section W.
 
@@ -29,14 +29,13 @@ Details and numbers are in journal.md (entries 11-28 and 11-29). Open work is in
 |---|---|---|
 | 12 | 7 (attained by all-12-flipped) | THR 8 none, 41.7G nodes |
 | 11 | 7 | THR 8 none (t8_11_0..3, 4 split parts, 12-01) |
-| 10 | 8 | THR 9 none (THR 8 running: t8_10_*) |
+| 10 | 7 | THR 8 none (t8_10_0..3, 4 split parts, ~62e9 nodes and ~66 h each, 12-03) |
 | 9 | 8 | THR 9 none (t9_9_0..9, 10 split parts, all finished; recorded 11-30) |
 | any | 9 | relcycles worst 9 |
 
 - Alone (no pairs): 7 + 3·8 + 8·9 = 103 for one orbit. With the pair rule (9-move steps only at need <= 8,
   shared at 8.5): 7 + 3·8 + 8·8.5 = 99, so **W = 104** (5 parity + 99) + 8 once (4 + the last orbit's 8 x 0.5).
-  With need 11 at 7 (12-01): 7 + 7 + 2·8 + 8·8.5 = 98, **W = 103** (not yet in upperbound5.md; waiting for need 10).
-  104 is in upperbound5.md from 11-30 (the 102 in onion's README is the 107 method without the 5 parity).
+  With need 10-11 at 7 (12-01, 12-03): 7 + 7 + 7 + 8 + 8·8.5 = 97, **W = 102** (in upperbound5.md from 12-03; 104 from 11-30) (the 102 in onion's README is the 107 method without the 5 parity).
 - Lower bound: all 12 edges flipped needs exactly **84** (twelve 7s). So the 3-cycle method
   can never beat 84 per orbit (+5).
 

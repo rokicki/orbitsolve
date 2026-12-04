@@ -3861,3 +3861,12 @@ table line.  Every pair's goals and the final solved state are checked.  Reporte
   (11.4%), GPU check 6 s.  AX 37 broad pass ~8x the GPU check per class (~5 days) and 3.5M classes to pass b: combined run
   dropped; AX 38 restarted from scratch 13:51 (gpubnd-ax38n.sh; the stopped pass's .err/.left in ax38n/stopped1202).
   68 needs shorter long 3ax lines (18-20 moves hold 83% of the AX 37 leftovers) before an AX 37 run.
+12-03 06:49 AX 38 (P 69 run) pass a (--prop 8 --deep 2): classes: 6443008 covered, 820069 not (0 duplicate lines skipped); 61066.90 s, peak 2.5 GB (gpubnd-ax38n.sh)
+12-03 23:15: **relneed THR 8 need 10: none** (armory t8_10_0..3: 62.0e9 / 61.7e9 / 62.0e9 / 61.7e9 nodes, 236,899-239,601 s each):
+  every need-10 state has a lowering 3-cycle of <= 7.  Per orbit 7 (need 12) + 7 + 7 (need 11, 10) + 8 (need 9) + 8 x 8.5 = 97:
+  **W = 102** + 8 once.  upperbound5.md: W rows, all polynomial rows (even: linear -8, constant +16; odd: linear -8, constant +24),
+  n = 6, 7, 8 column and the comparison table recomputed (P 79: (79n^2+110n-312)/8 even, (79n^2+108n-811)/8 odd; P 69:
+  (69n^2+170n-392)/8, (69n^2+188n-961)/8; n = 4..10 at P 79 / P 69: 174, 213, 399/389, 477/467, 703/673, 820/790, 1086/1026).
+  Next wing step would be need 9 at THR 8 (positive control at need 8 found a stuck state, so need 9 may fail; ~W 101 if none).
+12-03 23:15: AX 38 (P 69 run) pass a done 12-03 06:49: 6,443,008 covered, 820,069 not (11.3%), 61,067 s, peak 2.5 GB.  Pass b
+  since 06:49: 432,640 of 820,069 after 16.3 h, 4,333 not covered (1.0%), ~7.4 classes/s; ETA ~14:00 12-04.

@@ -95,3 +95,4 @@ certificates until home).  Details: journal.md; methods: methods.md ("Boundary p
 - 12-02 00:10 UD 31 (P 69 run) pass k (--stage-acts 4 --prop 10  + pools): classes: 5 covered, 0 not (0 duplicate lines skipped); 27.01 s, peak 5.3 GB
 - 12-02 00:10 UD 31 (P 69 run) covered; merge and check
 - 12-02 06:09 **UD 31 PASS** (P 69 run, gpubound --keep ud on the obl23pair-axis-2026-11-30 expansion): blocks: 0 bad 131999611195164 colourings tried, 0 not solved; frame errors 0; A states with dA > 13: 62922064, 0 without a block; CPU sample: 1574 blocks, 0 differ from the GPU 
+- 12-03 06:49 AX 38 (P 69 run) pass a (--prop 8 --deep 2): classes: 6443008 covered, 820069 not (0 duplicate lines skipped); 61066.90 s, peak 2.5 GB
