@@ -30,6 +30,8 @@ static bool stopAtFirst = false;
 static int splitK = 0, splitM = 1;  // --split K/M: this process explores subtree roots (first node with >= 6 closed points) K mod M
 static bool assigned = false;
 static long splitCtr = 0;  // --first: stop at the first state reaching the target
+static bool countOnly = false;  // root-count prepass (2026-12-03): walk to the subtree roots only, for done/total + ETA
+static long splitTotal = 0;
 
 struct S {
   int p[24];       // -1 unknown
@@ -89,13 +91,21 @@ static void extend(S &s, int start, int prev2, int prev, int len, int target) {
   if ((nodes & ((1 << 24) - 1)) == 0) {  // progress about every 16M nodes, at most once a minute
     static double last = 0;
     const double t = now();
-    if (t - last > 60) { last = t; fprintf(stderr, "  ... %ld nodes, %.0f nodes/s, split roots passed %ld\n", nodes.load(), nodes / (t - tStart), splitCtr); }
+    if (t - last > 60 && !countOnly) {
+      last = t;
+      if (splitTotal > 0 && splitCtr > 0) {
+        const double el = t - tStart, fr = (double)splitCtr / splitTotal;
+        fprintf(stderr, "  ... %ld nodes, %.0f nodes/s, split roots passed %ld of %ld (%.1f%%), %.1f h elapsed, ETA ~%.1f h (roots vary in size)\n",
+                nodes.load(), nodes / el, splitCtr, splitTotal, 100 * fr, el / 3600, el * (1 - fr) / fr / 3600);
+      } else fprintf(stderr, "  ... %ld nodes, %.0f nodes/s, split roots passed %ld, %.1f h elapsed\n", nodes.load(), nodes / (t - tStart), splitCtr, (t - tStart) / 3600);
+    }
   }
   if (stopAtFirst && bestNeed >= target) return;
   if (splitM > 1 && !assigned) {  // subtree roots: the first node with >= 7 points placed
     int placed = 0;
     for (int x = 0; x < 24; x++) placed += s.used[x];
     if (placed >= 7) {
+      if (countOnly) { splitCtr++; return; }
       if (splitCtr++ % splitM != splitK) return;
       assigned = true;
       extend(s, start, prev2, prev, len, target);
@@ -145,6 +155,7 @@ static void dfs(S &s, int target) {
     int placed = 0;
     for (int x = 0; x < 24; x++) placed += s.used[x];
     if (placed >= 7) {
+      if (countOnly) { splitCtr++; return; }
       if (splitCtr++ % splitM != splitK) return;
       assigned = true;
       dfs(s, target);
@@ -267,6 +278,14 @@ int main(int argc, char **argv) {
     for (int k = 0; k < 24; k++) s.p[k] = -1, s.used[k] = false;
     s.closedNeed = 0, s.nPts = 0;
     nodes = 0;
+    if (splitM > 1) {  // prepass: count every subtree root (all parts), so progress lines give done/total
+      const double tc = now();
+      countOnly = true; splitCtr = 0;
+      dfs(s, tg);
+      splitTotal = splitCtr; splitCtr = 0; countOnly = false;
+      fprintf(stderr, "target need %d: %ld subtree roots in all, ~%ld for this part (%ld nodes, %.1fs)\n", tg, splitTotal, splitTotal / splitM, nodes.load(), now() - tc);
+      nodes = 0; tStart = now();
+    }
     dfs(s, tg);
     printf("target need %d: %s (%ld nodes, %.0fs)\n", tg, bestNeed >= tg ? "FOUND" : "none", nodes.load(), now() - t0);
     fflush(stdout);
